@@ -1,0 +1,7 @@
+# Krikbuzz Live working instructions
+
+1. Read [Krikbuzz.md](Krikbuzz.md) from the top through the working agreement, then the requested numbered step. Keep the original brief intact. Read [progress](docs/progress.md), [decisions](docs/decisions.md), [API examples](docs/api.md), and relevant code before editing. Inspect Git status and preserve existing work.
+2. Deliver only the requested step. Keep the shared HTTP and socket contract stable. Record official clarifications before changing assumptions. Keep cricket logic pure in packages/domain, wire types in packages/contracts, persistence in packages/db, and server secrets out of apps/web.
+3. Use pinned npm workspaces and strict TypeScript. Keep real services in integration checks. Confine doubles to tests or clearly labelled development mode. Never use production credentials for testing or log raw requests, credentials or provider responses.
+4. Follow [README](README.md) for boot and verification. Run formatting, lint, typecheck, build and relevant tests. Diagnose failures. Keep every threshold intact and state which checks were blocked. No external publication, paid requests, infrastructure changes or pushes without authorization.
+5. Update docs/progress.md with changed paths, exact commands, environment, evidence, assumptions, blockers, next step and the M1–M7, G1–G2 and bonus matrix. Update decisions and API examples as appropriate. Make a focused local commit when permitted. End with a short report and one decision Harsh can explain.

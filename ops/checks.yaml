@@ -1,0 +1,31 @@
+services:
+  postgres:
+    extends:
+      file: ../compose.yaml
+      service: postgres
+    restart: 'no'
+    environment:
+      POSTGRES_PASSWORD: test-only
+      POSTGRES_DB: krikbuzz_test
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'krikbuzz', '-d', 'krikbuzz_test']
+  redis:
+    extends:
+      file: ../compose.yaml
+      service: redis
+    restart: 'no'
+  checks:
+    build:
+      context: ..
+      target: checks
+    environment:
+      TEST_DATABASE_URL: postgresql://krikbuzz:test-only@postgres:5432/krikbuzz_test
+      TEST_REDIS_URL: redis://redis:6379/15
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+volumes:
+  pgdata:
+  redisdata:

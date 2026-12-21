@@ -1,0 +1,40 @@
+# Progress ledger
+
+## 2026-12-21 · Step 01 only
+
+The original workspace contained Krikbuzz.md and no Git repository. Initialized main using `git init -b main`. During the run the original brief and scaffold disappeared from the workspace and a Python edition arrived. Restored the original brief from the verified test copy (Git blob 99628e7f781f68dacf9b02cb905e46d7f809deb1). Kept concurrent Python work separate. No remote changes.
+
+- Added root workspace manifests, lockfile, TypeScript, Prettier, ESLint, environment example, ignore rules, Dockerfile, Compose files and .github/workflows/ci.yml.
+- Added apps/web, apps/api and apps/worker for the connection UI, health, readiness, socket probe, request IDs, logging, static files and draining. Added packages/contracts, packages/db and packages/domain for status, configuration, real service clients, ordered SQL and a reserved domain boundary.
+- Added tests, ops, README.md, AGENTS.md, [API examples](api.md), [decisions](decisions.md) and [staging](staging.md). No match schema, identity, streaming feed or simulated score. Readiness reports simulator age as null pending step 03.
+
+### Evidence
+
+| Check                                                                                                                                                                                                                         | Result                                                                                                                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Windows Node 26.15.1 with `npm.cmd ci --no-fund` and `npm.cmd run build`                                                                                                                                                      | Passed. Vite warned about React Query client directives. npm reported a transitive node-domexception deprecation.                                                                                                                                                                          |
+| Ubuntu 24.04 WSL 2, Linux Node 26.15.1, local PostgreSQL 16.2 and Redis 7.0.15, `npm ci && bash ops/verify-wsl.sh`                                                                                                            | Real isolated services, formatting, lint, strict typecheck, production build and 32 tests passed. Includes compiled API and worker boot, exact health JSON, dependency failure, missing config, migration locking, redaction, static routing, Vite HTTP and WS proxy, SIGTERM and cleanup. |
+| Runtime-only WSL copy with `npm ci --omit=dev`, `node dist/packages/db/src/migrate.js` twice and `node dist/apps/api/src/main.js`                                                                                             | Production mode with temporary local credentials. Applied zero application migrations both times as expected.                                                                                                                                                                              |
+| `node ops/smoke.ts http://127.0.0.1:15082`, `node ops/smoke.ts http://127.0.0.1:15173`, `NODE_EXTRA_CA_CERTS="$tmp/cert.pem" node ops/smoke.ts https://127.0.0.1:18443`                                                       | Direct, Vite and local Caddy 2.6.2 with a temporary trusted test certificate passed health, readiness, deep link, WS/WSS frame and close. Temporary services stopped.                                                                                                                      |
+| Local Chrome via Playwright at 390 × 844                                                                                                                                                                                      | Inspected connected and error screens. Interrupted readiness requests then clicked Try again. Recovered through both Vite and built SPA.                                                                                                                                                   |
+| `docker-compose config -q`, `docker-compose -f ops/checks.yaml config -q`, `STAGE_DOMAIN=stage.invalid STAGE_PG_PASSWORD=test-only STAGE_REDIS_PASSWORD=test-only docker-compose -f compose.yaml -f ops/stage.yaml config -q` | Standalone Compose 2.24.6 accepted all three. No Docker engine available. Docker image boot, Compose verification and GitHub-hosted CI remain unverified.                                                                                                                                  |
+| `npm.cmd run ai:preflight`                                                                                                                                                                                                    | Expected nonzero exit for missing Gemini key and model. Zero provider attempts. See [call projection and unknowns](decisions.md).                                                                                                                                                          |
+
+No approved public host or provider access. Public TLS/WSS, billing and real model output remain blocked. No purchase or deployment. See [README](../README.md) for the clean-start, verification and shutdown commands.
+
+### Release matrix
+
+| Gate                                     | State after step 01                                                                                   |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| M1 admin controls                        | Pending                                                                                               |
+| M2 cricket and persistent sequence       | Pending                                                                                               |
+| M3 replay and 50-client latency          | Pending                                                                                               |
+| M4 prediction settlement                 | Pending                                                                                               |
+| M5 moderated chat                        | Pending                                                                                               |
+| M6 grounded AI paths                     | Pending provider access and implementation                                                            |
+| M7 engineering, mobile and accessibility | Partial. Local foundation verified. Docker execution, full UI and accessibility evidence outstanding. |
+| G1                                       | Original brief has no explicit G1 mapping. Confirm before scoring.                                    |
+| G2 innings highlights                    | Pending                                                                                               |
+| Other bonuses                            | Two replicas, offline scorecard, voice and push pending. No points assumed.                           |
+
+Next is step 02 only when requested. Reconcile the two briefs and existing files first. Preserve the HTTP contract and local evidence.

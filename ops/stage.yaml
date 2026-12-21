@@ -1,0 +1,35 @@
+x-staging: &staging
+  NODE_ENV: production
+  PUBLIC_ORIGIN: https://${STAGE_DOMAIN:?set STAGE_DOMAIN}
+  DATABASE_URL: postgresql://krikbuzz:${STAGE_PG_PASSWORD:?set STAGE_PG_PASSWORD}@postgres:5432/krikbuzz
+  REDIS_URL: redis://:${STAGE_REDIS_PASSWORD:?set STAGE_REDIS_PASSWORD}@redis:6379
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${STAGE_PG_PASSWORD:?set STAGE_PG_PASSWORD}
+  redis:
+    environment:
+      REDISCLI_AUTH: ${STAGE_REDIS_PASSWORD:?set STAGE_REDIS_PASSWORD}
+    command: ['sh', '-ec', 'exec redis-server --requirepass "$$REDISCLI_AUTH"']
+  web:
+    environment: *staging
+  migrate:
+    environment: *staging
+  worker:
+    environment: *staging
+  caddy:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    environment:
+      STAGE_DOMAIN: ${STAGE_DOMAIN:?set STAGE_DOMAIN}
+    depends_on:
+      web:
+        condition: service_healthy
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddyconfig:/config
+volumes:
+  certificates:
+  caddyconfig:

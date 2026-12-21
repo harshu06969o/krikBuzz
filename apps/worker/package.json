@@ -1,0 +1,7 @@
+{
+  "name": "@krikbuzz/worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {},
+  "devDependencies": {}
+}

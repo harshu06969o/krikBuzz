@@ -1,0 +1,22 @@
+# Decision log
+
+## 2026-12-21 · Step 01 foundation
+
+Follow the original [Krikbuzz.md](../Krikbuzz.md) through step 01. Use npm workspaces, [Node 26 LTS](https://nodejs.org/en/about/previous-releases), strict TypeScript, React, Vite, TanStack Query, Express, ws, Zod, pg, the Redis client and the official Gemini SDK. Use built-in Node facilities for environment loading, request IDs, JSON logging and command orchestration. Keep socket stream state and cricket domain logic for their named steps. Use one image with the built SPA and separate commands for API, worker and migration. A separate Python edition arrived during this step. Its opening instruction says to finish this prompt and reconcile at step 02.
+
+## 2026-12-21 · Hosting selected, access pending
+
+Target an existing authorized always-on Linux VM with Docker Compose and Caddy. One origin simplifies browser access, TLS and upgrade routing. Start with one web process, one worker and private PostgreSQL and Redis with persistent volumes. The second replica belongs to a later step. The single VM is a failure domain. Require a named operator, confirmed access for the whole event, no sleep or short idle cutoff, DNS control, ports 80 and 443, outbound access for images and Gemini, storage, backup and rollback plans, clock sync, and approved spend. Size CPU and RAM using measured load. No server, domain, credentials, billing or launch authorization is confirmed. No infrastructure was changed. If a VM is unavailable, evaluate an always-on container service with a separate worker and managed private data services against the same criteria. See [staging](staging.md).
+
+## 2026-12-21 · AI capacity remains unknown
+
+No configured Gemini key or model was available. Zero external model calls. Actual model, structured output access, tier, quota, token cost and effective limits remain unknown. Validate an approved project with the manual preflight and [project quota page](https://ai.google.dev/gemini-api/docs/rate-limits). Keep the original returned model version distinct from a requested alias.
+
+At one delivery every 2.5 seconds, before retries, moderation, Ask and summaries, the commentary budget is as follows.
+
+| Schedule                     | Minute |  Hour |    Day | Five days |
+| ---------------------------- | -----: | ----: | -----: | --------: |
+| One call per delivery        |     24 | 1,440 | 34,560 |   172,800 |
+| One call per four deliveries |      6 |   360 |  8,640 |    43,200 |
+
+Four-ball batching adds up to 7.5 seconds of collection delay. Prefer one per ball where measured capacity permits. Reserve headroom for other features. Estimate daily cost from representative input and output tokens per call multiplied by the respective current prices per million tokens, divided by one million and multiplied by calls per day. Account for retries and other billable tokens. A single synthetic response cannot establish sustained throughput or production cost.

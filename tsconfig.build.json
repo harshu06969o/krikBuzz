@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["apps/api/src", "apps/worker/src", "packages", "ops/preflight.ts"]
+}
