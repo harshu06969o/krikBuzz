@@ -1,0 +1,41 @@
+import asyncio
+from typing import Protocol
+
+from google import genai
+from google.genai import types
+from pydantic import BaseModel
+
+from app.config.settings import Settings
+
+
+class Provider(Protocol):
+    async def generate[T: BaseModel](self, prompt: str, schema: type[T]) -> T: ...
+
+
+class Gemini:
+    def __init__(self, settings: Settings):
+        self.settings = settings
+
+    async def generate[T: BaseModel](self, prompt: str, schema: type[T]) -> T:
+        cfg = self.settings
+        if not cfg.ai_configured or not cfg.gemini_api_key:
+            raise RuntimeError("Gemini unavailable")
+        options = types.HttpOptions(
+            timeout=cfg.ai_timeout_seconds * 1000,
+            retry_options=types.HttpRetryOptions(attempts=cfg.ai_attempts),
+        )
+        async with asyncio.timeout(cfg.ai_timeout_seconds):
+            with genai.Client(
+                api_key=cfg.gemini_api_key.get_secret_value(), http_options=options
+            ) as client:
+                async with client.aio as ai:
+                    result = await ai.models.generate_content(
+                        model=cfg.gemini_model,
+                        contents=prompt,
+                        config=types.GenerateContentConfig(
+                            response_mime_type="application/json",
+                            response_json_schema=schema.model_json_schema(),
+                            max_output_tokens=256,
+                        ),
+                    )
+                    return schema.model_validate_json(result.text or "")

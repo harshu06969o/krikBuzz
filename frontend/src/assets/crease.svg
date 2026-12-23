@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 460" fill="none">
+ <defs>
+  <radialGradient id="light"><stop stop-color="#087768"/><stop offset="1" stop-color="#112737"/></radialGradient>
+  <radialGradient id="leather" cx=".3" cy=".2" r=".85"><stop stop-color="#ff7862"/><stop offset=".5" stop-color="#dc3440"/><stop offset=".84" stop-color="#b42332"/><stop offset="1" stop-color="#641c30"/></radialGradient>
+  <pattern id="grass" width="72" height="72" patternUnits="userSpaceOnUse"><rect width="36" height="72" fill="#c6f36a" opacity=".042"/></pattern>
+  <path id="seam" d="M0 -71Q-52 0 0 71"/>
+ </defs>
+ <ellipse cx="330" cy="230" rx="320" ry="320" fill="url(#light)"/>
+ <g transform="rotate(28 365 230)">
+ <ellipse cx="365" cy="230" rx="251" ry="309" fill="url(#grass)" stroke="#72a799" stroke-opacity=".4"/>
+ <ellipse cx="365" cy="230" rx="192" ry="246" stroke="#a1c9ae" stroke-dasharray="4 6" stroke-opacity=".55"/>
+ <path d="M305 60h120v340H305z" fill="#c6f36a" opacity=".09"/>
+ <path d="M265 90h200M265 370h200M298 65h134M298 395h134M315 44v46m100-46v46M315 370v46m100-46v46" stroke="#bbd8c0" stroke-width="2"/>
+ <path d="M356 65h18m-18 330h18" stroke="#c6f36a" stroke-width="5" stroke-dasharray="4 3"/>
+ </g>
+ <path d="M102 460Q127 252 315 212" stroke="#c6f36a" stroke-width="2" stroke-dasharray="7 9"/>
+ <path d="M137 460Q153 283 318 225" stroke="#c6f36a" stroke-opacity=".5"/>
+ <ellipse cx="326" cy="304" rx="74" ry="13" fill="#081625" opacity=".44"/>
+ <g transform="translate(305 208) rotate(38)">
+ <circle r="72" fill="url(#leather)"/>
+ <g stroke="#fff1d1" stroke-width="2.5">
+ <use href="#seam"/><use href="#seam" x="-7" stroke-dasharray="4 3"/><use href="#seam" x="7" stroke-dasharray="4 3"/>
+ </g></g>
+</svg>

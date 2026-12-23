@@ -1,0 +1,106 @@
+x-check: &check
+  interval: 5s
+  timeout: 4s
+  retries: 12
+  start_period: 5s
+
+x-python: &python
+  image: krikbuzz-python:local
+  pull_policy: never
+  env_file: backend/.env
+  environment:
+    POSTGRES_HOST: postgres
+    REDIS_HOST: redis
+  networks: [private, outbound]
+  stop_grace_period: 15s
+
+x-data: &data
+  postgres:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+
+x-running: &running
+  <<: *python
+  restart: unless-stopped
+  depends_on:
+    <<: *data
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    environment:
+      POSTGRES_USER: krikbuzz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Initialize backend/.env and pass --env-file backend/.env}
+      POSTGRES_DB: krikbuzz
+    networks: [private]
+    restart: unless-stopped
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "krikbuzz", "-d", "krikbuzz"]
+  redis:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in backend/.env}
+    command:
+      - sh
+      - -ec
+      - |
+        case "$$REDISCLI_AUTH" in *[!a-zA-Z0-9_-]*) exit 1;; esac
+        printf 'requirepass %s\nappendonly yes\n' "$$REDISCLI_AUTH" | exec docker-entrypoint.sh redis-server -
+    networks: [private]
+    restart: unless-stopped
+    volumes: [redisdata:/data]
+    healthcheck:
+      <<: *check
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+  migrate:
+    <<: *python
+    build: ./backend
+    pull_policy: build
+    depends_on: *data
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+  backend:
+    <<: *running
+    healthcheck:
+      <<: *check
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/ready',timeout=3)"]
+  worker:
+    <<: *running
+    command: ["python", "-m", "app.workers"]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/api/ready',timeout=3)"]
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [outbound]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${HTTP_BIND:-127.0.0.1:3000}:80"
+      - "${HTTPS_BIND:-127.0.0.1:3443}:443"
+    volumes:
+      - caddydata:/data
+      - caddyconfig:/config
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+
+networks:
+  private:
+    internal: true
+  outbound:
+
+volumes:
+  pgdata:
+  redisdata:
+  caddydata:
+  caddyconfig:

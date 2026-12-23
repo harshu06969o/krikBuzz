@@ -1,0 +1,65 @@
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+:root {
+  --ink: #0b1725;
+  --ivory: #f7f7f2;
+  --lime: #c6f36a;
+  --teal: #006458;
+  --wicket: #b42332;
+  --gap: 16px;
+  --radius: 16px;
+  color-scheme: dark;
+  font:
+    100% 'Inter Variable',
+    sans-serif;
+  background: var(--ink);
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+p {
+  margin: 0;
+}
+main {
+  max-width: 1160px;
+  margin: auto;
+  padding: clamp(32px, 8vh, 96px) 20px;
+}
+button {
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+button:disabled {
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
+}
+a {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

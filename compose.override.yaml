@@ -1,8 +1,0 @@
-# Local loopback only. Excluded by explicit -f staging commands.
-services:
-  web:
-    ports: ['127.0.0.1:3000:3000']
-  postgres:
-    ports: ['127.0.0.1:55432:5432']
-  redis:
-    ports: ['127.0.0.1:56379:6379']

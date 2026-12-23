@@ -1,0 +1,52 @@
+.shell {
+  min-height: 100dvh;
+  background: var(--ink);
+  color: var(--ivory);
+  --accent: var(--lime);
+  --line: #334454;
+}
+.shell[data-theme='light'] {
+  background: var(--ivory);
+  color: var(--ink);
+  --accent: var(--teal);
+  --line: #d5dcd7;
+  color-scheme: light;
+}
+.shell header {
+  border-bottom: 1px solid var(--line);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1160px;
+  padding: var(--gap) 20px;
+  margin: auto;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  font-weight: 850;
+  font-size: 1.4rem;
+  letter-spacing: -0.055em;
+}
+.brand svg {
+  margin-right: 12px;
+}
+.brand span {
+  margin-left: 5px;
+  color: var(--accent);
+  font-style: italic;
+}
+.bar button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.bar button:hover {
+  background: var(--line);
+}
+.bar button svg {
+  width: 20px;
+}

@@ -1,3 +1,0 @@
-{$STAGE_DOMAIN} {
-	reverse_proxy web:3000
-}

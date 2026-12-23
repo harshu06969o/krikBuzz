@@ -1,0 +1,23 @@
+{$SITE_ADDRESS::80} {
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+        Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; img-src 'self' data:; connect-src 'self' wss:"
+    }
+    @server path /api /api/* /ws /ws/*
+    handle @server {
+        reverse_proxy backend:8000
+    }
+    handle {
+        root * /srv/dist
+        encode zstd gzip
+        try_files {path} /index.html
+        file_server
+    }
+}
+
+:8080 {
+    bind 127.0.0.1
+    respond /health "ok"
+}
