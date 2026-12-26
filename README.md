@@ -2,7 +2,26 @@
 
 [Original brief](Krikbuzz.md) · [Python edition](Krikbuzz-Python.md) · [Progress](backend/docs/progress.md) · [Decisions](backend/docs/decisions.md) · [API](backend/docs/api.md)
 
-The original brief defines the event contract. The current checkout follows the Python edition for paths, stack and tooling. React with strict TypeScript lives in frontend. FastAPI, SQLAlchemy, Alembic and a separate worker live in backend. The connected view includes the demo score, account actions, next-over picks, rankings and moderated chat.
+Watch a five-over match without an account. Check the scorecard, replay deliveries, ask questions in English or Hinglish and make a pick for the next over. Chat requires successful moderation. The [Python edition](Krikbuzz-Python.md) defines the current stack. No public instance is verified.
+
+[Three-minute demo](backend/docs/demo.md) · [Release checklist](backend/docs/submission.md) · [Deployment and rollback](backend/docs/deployment.md) · [Test report](backend/docs/benchmarks.md)
+
+<img src="backend/docs/screens/390.png" width="240" alt="Mobile live match with score and delivery rail">
+
+```mermaid
+flowchart LR
+  UI[React + TypeScript] <-->|HTTPS and WSS| Caddy
+  Caddy <--> A[FastAPI A]
+  Caddy <--> B[FastAPI B]
+  A & B <--> DB[(PostgreSQL)]
+  A & B <--> R[(Redis)]
+  W[Worker] <--> DB
+  W --> R
+  A & B & W -.-> AI[Gemini]
+  W -.-> Push[Web Push]
+```
+
+Local benchmark at afb6d0e showed 3,600 of 3,600 deliveries received with a worst delay of 60.5 ms. To reproduce against the local stack after npm ci, run `node scripts/audit.mjs` in frontend with synchronized clocks. Allow 180 seconds plus setup and replay. Inspect audit.log and [both runs](backend/docs/benchmarks.md). [Sequence, data and AI design](backend/docs/architecture.md).
 
 ## Local stack
 

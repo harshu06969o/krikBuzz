@@ -27,8 +27,11 @@ async function sync() {
   }
   return samples.sort((a, b) => a.error - b.error)[0];
 }
-const clock = await sync(),
-  commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const archived = '$Format:%H$';
+const commit = /^[a-f0-9]{40}$/.test(archived)
+  ? archived
+  : execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const clock = await sync();
 const { lastSeq: head } = await get();
 const peers = [];
 function open(since) {

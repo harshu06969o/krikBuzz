@@ -92,3 +92,36 @@ POST /api/matches/demo/predictions with Bearer and {"innings":1,"over":1,"bucket
 ## Chat
 
 POST /api/matches/demo/chat requires Bearer and JSON such as `{"text":"What a six!","clientMessageId":"09ba75b5-482b-4e0b-af10-ace10c795faf"}`. Reuse the optional UUID for a retry. Different text under that ID conflicts. HTTP 201 and the chat frame share type, id, matchId, userId, name, text and createdAt. GET /api/matches/demo/chat?since=0 returns messages in ascending order and hasMore. Advance since to the last chat ID and deduplicate by ID. Invalid or blocked candidates return 422. Rate and availability errors return 429 or 503 with Retry-After.
+
+## Ask, editorial and device alerts
+
+```sh
+base=http://127.0.0.1:3000
+curl -fsS "$base/api/matches/demo"
+curl -fsS "$base/api/matches/demo/balls?since=0"
+curl -fsS "$base/api/matches/demo/ask" -H 'Content-Type: application/json' -d '{"question":"Who is the top scorer?"}'
+curl -fsS "$base/api/matches/demo/ask" -H 'Content-Type: application/json' -d '{"question":"Sabse zyada run kisne banaye?"}'
+```
+
+Ask returns answer, intent, scope, gameId, asOfSeq, evidence (delivery sequences), mode and refused. Modes are model, exact and guard. Refusals contain no invented statistic. Use evidence seq minus one as the exclusive balls cursor. Inspect the [wire schema](../../frontend/openapi.json) for full fields.
+
+Raw WebSocket example, Node 24, no credentials. Replace the origin with the approved HTTPS origin for WSS.
+
+```js
+const origin = 'http://127.0.0.1:3000'
+const snapshot = await (await fetch(origin + '/api/matches/demo')).json()
+let cursor = snapshot.lastSeq
+const url = new URL('/ws?matchId=demo&since=' + cursor, origin)
+url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
+const socket = new WebSocket(url)
+socket.onmessage = ({data}) => {
+  const event = JSON.parse(data)
+  if (event.type === 'commentary') console.log('Update row', event.ballSeq)
+  if (event.type !== 'ball' || event.seq <= cursor) return
+  if (event.seq !== cursor + 1) return socket.close()
+  cursor = event.seq
+  console.log('Applied', cursor)
+}
+```
+
+GET /api/matches/demo/push gives public configuration. With a user gesture, browser permission and Bearer, POST the subscription endpoint, p256dh and auth to the same path. POST the endpoint to /api/matches/demo/push/unsubscribe to remove it. Keep subscription material private.
