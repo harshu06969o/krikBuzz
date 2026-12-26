@@ -52,3 +52,7 @@ Added app/domain cricket and selection, database/append.py, modules/matches.py, 
 ## Step 04
 
 Added migration 002, app/realtime/hub.py, API lifespan, Docker ping and frame limits, frontend/scripts/fanout.mjs and pinned ws. PostgreSQL NOTIFY accelerates the shared 150 ms repair poll. Queue overload closes with 1013. Long baseline deferred per user. M3 implementation ready for measurement. Next 05.
+
+## Step 05
+
+Added v003_picks, domain/points, modules/predictions, workers/settlement, worker wiring and test_picks. Lock matches before checking the card and over. Full overs enqueue once. Version, points, marker and public refresh commit together. First test verified one winner of 25, crash rollback and ten points. Corrected the void fixture to pick over three because over two completed. Next 06.

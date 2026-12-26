@@ -86,3 +86,5 @@ POST /api/auth/signup with JSON `{"name":"Sky","email":"sky@example.test","passw
 GET /api/matches, /api/matches/demo, /api/matches/demo/games?before=100 and /api/matches/demo/balls?since=0. Games are newest first with before exclusive on firstSeq. POST /api/matches/demo/simulate with admin Bearer and {} returns one ball. Readiness requires a scheduled tick within 7500 ms.
 
 Connect /ws?matchId=demo&since=0 for full replay or omit since for live only. Only type ball advances seq. A future cursor gets HTTP 409 FUTURE_CURSOR with error.lastSeq. Fetch a fresh snapshot and resume from lastSeq. Reconnect after 1012/1013 with jitter and the last applied cursor. Refresh chat and leaderboard independently after connecting.
+
+POST /api/matches/demo/predictions with Bearer and {"innings":1,"over":1,"bucket":"0-5","gameId":"<uuid>"}. gameId optional. 201 returns prediction and serverTime. 409 returns current gameId and eligiblePrediction. GET /api/matches/demo/leaderboard is public. GET /api/matches/demo/predictions adds private viewer and picks. Both include previous and support ?gameId=. A leaderboard frame invalidates cached ranks.

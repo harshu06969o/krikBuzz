@@ -14,11 +14,13 @@ from app.middleware.http import http_error, invalid, observe
 from app.modules.auth import hasher
 from app.modules.auth import router as auth_router
 from app.modules.matches import router as match_router
+from app.modules.predictions import router as picks_router
 from app.modules.status import router as status_router
 from app.realtime.hub import Hub, listen
 from app.realtime.hub import router as stream_router
 from app.realtime.probe import router as probe_router
 from app.utils.log import event
+from app.workers.settlement import run as settle
 from app.workers.simulator import supervise
 
 
@@ -41,6 +43,7 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
                 )
                 if worker:
                     async with asyncio.TaskGroup() as group:
+                        scores = group.create_task(settle(app.state.resources.sessions))
                         task = group.create_task(
                             supervise(app.state.resources.sessions)
                         )
@@ -48,6 +51,7 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
                             yield
                         finally:
                             task.cancel()
+                            scores.cancel()
                 else:
                     hub = app.state.hub = Hub(app.state.resources.sessions)
                     engine = engine_for(settings)
@@ -76,6 +80,7 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
     if not worker:
         app.include_router(auth_router)
         app.include_router(match_router)
+        app.include_router(picks_router)
         app.include_router(probe_router)
         app.include_router(stream_router)
         app.add_middleware(

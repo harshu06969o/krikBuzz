@@ -30,10 +30,12 @@ async def listen(engine: AsyncEngine, wake: Callable[[str], None]) -> None:
                 def received(_: object, pid: int, channel: str, match: str) -> None:
                     wake(match)
 
+                assert conn is not None
+                closed = asyncio.Event()
+                conn.add_termination_listener(lambda _, done=closed: done.set())
                 await conn.add_listener("krik_live", received)
                 try:
-                    while not conn.is_closed():
-                        await asyncio.sleep(5)
+                    await closed.wait()
                 finally:
                     if not conn.is_closed():
                         await conn.remove_listener("krik_live", received)
