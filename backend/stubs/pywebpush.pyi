@@ -1,6 +1,6 @@
 """Only the pywebpush 2.5 API used by the isolated delivery adapter."""
 
-from requests import Session, Response
+from requests import Response, Session
 
 class WebPushException(Exception):
     status_code: int | None

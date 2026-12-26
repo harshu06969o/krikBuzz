@@ -5,8 +5,11 @@
         X-Frame-Options DENY
         Content-Security-Policy "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; img-src 'self' data:; connect-src 'self' wss:"
     }
+    @updates path /sw.js /manifest.webmanifest /index.html /
+    header @updates Cache-Control "no-cache"
     @server path /api /api/* /ws /ws/*
     handle @server {
+        header Cache-Control "no-store"
         reverse_proxy {$UPSTREAMS:backend:8000 backend2:8000} {
             lb_policy round_robin
             lb_try_duration 2s
