@@ -48,3 +48,7 @@ Windows Node 24.15.0, uv 0.13.9, Python 3.12, fresh loopback WSL Ubuntu PostgreS
 ## Step 03 · 2026-12-26
 
 Added app/domain cricket and selection, database/append.py, modules/matches.py, workers/simulator.py, lifespan and readiness wiring, generated frontend types and readiness parser, unit and integration fixtures. On the same isolated services ran `uv run pytest -q tests/integration/test_matches.py tests/unit --tb=short` (24 passed before adding long replay), `uv run pytest tests/integration/test_services.py -q` and `uv run pytest -q -s tests/integration/test_cadence.py --tb=short`. First timing fixture assumed a chase could only finish on ball 60. Corrected to detect actual rollover and retained the three-second ceiling. M1 protected simulation verified, M2 cadence and race verified. No staging authorization. Next step 04.
+
+## Step 04
+
+Added migration 002, app/realtime/hub.py, API lifespan, Docker ping and frame limits, frontend/scripts/fanout.mjs and pinned ws. PostgreSQL NOTIFY accelerates the shared 150 ms repair poll. Queue overload closes with 1013. Long baseline deferred per user. M3 implementation ready for measurement. Next 05.

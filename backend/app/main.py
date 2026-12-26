@@ -9,12 +9,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException
 
 from app.config.settings import Settings, load_settings
-from app.database.session import connect
+from app.database.session import connect, engine_for
 from app.middleware.http import http_error, invalid, observe
 from app.modules.auth import hasher
 from app.modules.auth import router as auth_router
 from app.modules.matches import router as match_router
 from app.modules.status import router as status_router
+from app.realtime.hub import Hub, listen
+from app.realtime.hub import router as stream_router
 from app.realtime.probe import router as probe_router
 from app.utils.log import event
 from app.workers.simulator import supervise
@@ -47,7 +49,16 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
                         finally:
                             task.cancel()
                 else:
-                    yield
+                    hub = app.state.hub = Hub(app.state.resources.sessions)
+                    engine = engine_for(settings)
+                    listener = asyncio.create_task(listen(engine, hub.wake))
+                    try:
+                        yield
+                    finally:
+                        listener.cancel()
+                        await asyncio.gather(listener, return_exceptions=True)
+                        await hub.close()
+                        await engine.dispose()
         finally:
             event("stopped", role=role)
 
@@ -66,6 +77,7 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
         app.include_router(auth_router)
         app.include_router(match_router)
         app.include_router(probe_router)
+        app.include_router(stream_router)
         app.add_middleware(
             CORSMiddleware,
             allow_origins=[settings.public_origin],

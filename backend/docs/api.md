@@ -80,3 +80,9 @@ Match sockets and replay start in step 04. The probe makes no claim about live m
 ## Identity
 
 POST /api/auth/signup with JSON `{"name":"Sky","email":"sky@example.test","password":"<unique private password>"}` returns 201. POST /api/auth/login with only email and password returns 200. Both return `{"token":"<opaque>","user":{"id":"<uuid>","name":"Sky","email":"sky@example.test","role":"fan"}}`. Send `Authorization: Bearer <opaque>` to GET /api/auth/me for the user object and POST /api/auth/logout for 204. Bad credentials or an invalid session return 401, duplicate email 409, malformed fields 422 and throttling 429. Requests with an Origin must exactly match PUBLIC_ORIGIN.
+
+## Match and socket
+
+GET /api/matches, /api/matches/demo, /api/matches/demo/games?before=100 and /api/matches/demo/balls?since=0. Games are newest first with before exclusive on firstSeq. POST /api/matches/demo/simulate with admin Bearer and {} returns one ball. Readiness requires a scheduled tick within 7500 ms.
+
+Connect /ws?matchId=demo&since=0 for full replay or omit since for live only. Only type ball advances seq. A future cursor gets HTTP 409 FUTURE_CURSOR with error.lastSeq. Fetch a fresh snapshot and resume from lastSeq. Reconnect after 1012/1013 with jitter and the last applied cursor. Refresh chat and leaderboard independently after connecting.

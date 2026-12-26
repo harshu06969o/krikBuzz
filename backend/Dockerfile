@@ -13,4 +13,4 @@ COPY --from=build /srv/.venv .venv
 COPY alembic.ini ./
 COPY app app
 USER krikbuzz
-CMD ["uvicorn", "app.main:api", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--no-proxy-headers", "--timeout-graceful-shutdown", "8"]
+CMD ["uvicorn", "app.main:api", "--factory", "--host", "0.0.0.0", "--port", "8000", "--ws", "websockets", "--ws-max-size", "1024", "--ws-max-queue", "4", "--ws-ping-interval", "15", "--ws-ping-timeout", "10", "--no-access-log", "--no-proxy-headers", "--timeout-graceful-shutdown", "8"]
