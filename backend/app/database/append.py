@@ -114,6 +114,13 @@ async def append(
         if after.done:
             await db.execute(
                 text("""
+                INSERT INTO commentary_jobs(match_id,seq,kind)
+                VALUES (:match,:seq,'summary')
+            """),
+                args,
+            )
+            await db.execute(
+                text("""
                 UPDATE over_states SET status='cancelled'
                 WHERE game_id=:game AND innings=:inn AND status='open'
             """),

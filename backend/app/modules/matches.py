@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.append import MAX_SEQ, Factory, UnknownMatch, append, cursor
 from app.database.session import Resources, session_for
 from app.domain.cricket import Card, Outcome, Pick, Record, Result, Score, opening
+from app.modules.ai.editorial import Summary, provisional
 from app.modules.auth import admin_only
 
 router = APIRouter(prefix="/api/matches")
@@ -52,6 +53,7 @@ class Ball(Record):
     score_after: Score
     created_at: datetime
     commentary_status: str
+    commentary: str
 
 
 class Balls(Record):
@@ -73,6 +75,7 @@ class Game(Record):
     finished_at: datetime
     scorecards: list[Card]
     summaries: dict[int, str]
+    reports: dict[int, Summary]
 
 
 class History(Record):
@@ -93,6 +96,7 @@ class Snapshot(Record):
     server_time: datetime
     roster: list[Player]
     game_history: list[Game]
+    reports: dict[int, Summary]
 
 
 def ball(row: RowMapping) -> Ball:
@@ -119,15 +123,17 @@ def ball(row: RowMapping) -> Ball:
         wicket=outcome == Outcome.BOWLED,
         score_after=Score.model_validate(row["score_after"]),
         created_at=row["created_at"],
-        commentary_status=row["status"],
+        commentary_status="ready" if row["line"] else "pending",
+        commentary=row["line"] or provisional(outcome),
     )
 
 
 async def batch(db: AsyncSession, match: str, since: int, head: int) -> list[Ball]:
     rows = await db.execute(
         text("""
-        SELECT d.*,j.status FROM deliveries d JOIN commentary_jobs j USING(match_id,seq)
-        WHERE d.match_id=:match AND d.seq>:since AND d.seq<=:head
+        SELECT d.*,j.line FROM deliveries d JOIN commentary_jobs j USING(match_id,seq)
+        WHERE j.kind='commentary' AND d.match_id=:match 
+          AND d.seq>:since AND d.seq<=:head
         ORDER BY d.seq LIMIT 256
     """),
         dict(match=match, since=since, head=head),
@@ -185,7 +191,8 @@ async def history(db: AsyncSession, match: str, before: int, limit: int) -> list
     rows = await db.execute(
         text("""
         SELECT g.id,g.first_seq,g.result,g.finished_at,a.snapshot AS first,
-               b.snapshot AS second, s1.body AS summary1,s2.body AS summary2
+               b.snapshot AS second, s1.body AS summary1,s2.body AS summary2,
+               s1.highlights AS h1,s2.highlights AS h2
         FROM games g JOIN innings a ON a.game_id=g.id AND a.number=1
         JOIN innings b ON b.game_id=g.id AND b.number=2
         LEFT JOIN summaries s1 ON s1.game_id=g.id AND s1.innings=1
@@ -202,6 +209,11 @@ async def history(db: AsyncSession, match: str, before: int, limit: int) -> list
             result=r.result,
             finished_at=r.finished_at,
             scorecards=[Card.model_validate(r.first), Card.model_validate(r.second)],
+            reports={
+                n: Summary.model_validate(dict(body=s, highlights=h))
+                for n, (s, h) in enumerate(((r.summary1, r.h1), (r.summary2, r.h2)), 1)
+                if s
+            },
             summaries={
                 n: s for n, s in enumerate((r.summary1, r.summary2), 1) if s is not None
             },
@@ -256,6 +268,14 @@ async def snapshot(match: str, db: DB) -> Snapshot:
         completed_innings=[Card.model_validate(row.first)] if row.innings == 2 else [],
         recent_balls=await batch(db, match, max(0, head - 24), head),
         roster=[Player.model_validate(p) for p in players.mappings()],
+        reports={
+            r.innings: Summary.model_validate(
+                dict(body=r.body, highlights=r.highlights)
+            )
+            for r in await db.execute(
+                text("SELECT * FROM summaries WHERE game_id=:g"), dict(g=row.id)
+            )
+        },
         game_history=await history(db, match, MAX_SEQ, 1),
     )
 
@@ -264,11 +284,14 @@ async def snapshot(match: str, db: DB) -> Snapshot:
 async def balls(
     match: str,
     request: Request,
+    through: Annotated[int | None, Query(ge=0, le=MAX_SEQ)] = None,
     since: Annotated[str, Query(pattern=r"^[0-9]{1,16}$")] = "0",
 ) -> StreamingResponse:
     resources: Resources = request.app.state.resources
     async with resources.sessions() as db:
         head = await head_for(db, match)
+    if through is not None:
+        head = min(through, head)
     start = int(since)
     if start > head or len(request.query_params.getlist("since")) > 1:
         raise HTTPException(422)

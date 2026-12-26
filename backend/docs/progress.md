@@ -77,3 +77,7 @@ Ran `uv run alembic upgrade head` after each revision, `uv run ruff format app t
 | Bonuses | Two replicas, offline, voice and push pending |
 
 Next is step 07 after model access. No push or infrastructure change.
+
+## Step 07
+
+Added revision 005, database/append, modules/ai/editorial, workers/editorial, main and matches hydration. Fresh isolated WSL PostgreSQL 16.2 and Redis 7, Windows Python 3.12. Ran uv run alembic upgrade head, uv run python -m app.database.seed and uv run pytest -q tests/integration/test_editorial.py --tb=short --show-capture=no. Two passed with test-only provider including stale lease, replay, outage and wicketless innings. No live credentials or quota. G2 and M6 remain partial. Next 08.

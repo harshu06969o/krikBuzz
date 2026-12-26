@@ -23,6 +23,7 @@ from app.realtime.hub import Hub, listen
 from app.realtime.hub import router as stream_router
 from app.realtime.probe import router as probe_router
 from app.utils.log import event
+from app.workers import editorial
 from app.workers.settlement import run as settle
 from app.workers.simulator import supervise
 
@@ -46,6 +47,15 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
                 )
                 if worker:
                     async with asyncio.TaskGroup() as group:
+                        pool = app.state.resources.sessions
+                        writers = [group.create_task(editorial.metrics(pool))]
+                        if settings.ai_configured:
+                            writers.extend(
+                                group.create_task(
+                                    editorial.consume(pool, Gemini(settings))
+                                )
+                                for _ in range(3)
+                            )
                         scores = group.create_task(settle(app.state.resources.sessions))
                         task = group.create_task(
                             supervise(app.state.resources.sessions)
@@ -55,6 +65,8 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
                         finally:
                             task.cancel()
                             scores.cancel()
+                            for writer in writers:
+                                writer.cancel()
                 else:
                     hub = app.state.hub = Hub(app.state.resources.sessions)
                     engine = engine_for(settings)
