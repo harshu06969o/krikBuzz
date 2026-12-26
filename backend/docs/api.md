@@ -20,10 +20,10 @@ HTTP 200 with this exact body, including during a data service outage.
 curl -i http://127.0.0.1:3000/api/ready
 ```
 
-HTTP 200 after PostgreSQL SELECT 1 and Redis PING succeed. Simulator age is unknown until step 03.
+HTTP 200 requires PostgreSQL, Redis and a fresh scheduled demo delivery.
 
 ```json
-{ "status": "ready", "postgres": true, "redis": true, "simulatorAgeMs": null }
+{ "status": "ready", "postgres": true, "redis": true, "simulatorAgeMs": 120 }
 ```
 
 HTTP 503 when either dependency is unavailable.
@@ -75,7 +75,7 @@ A valid upgrade returns HTTP 101, one text frame `{"status":"ok"}`, then close c
 }
 ```
 
-Match sockets and replay start in step 04. The probe makes no claim about live match data.
+The transport probe is separate from the live match socket.
 
 ## Identity
 
@@ -88,3 +88,7 @@ GET /api/matches, /api/matches/demo, /api/matches/demo/games?before=100 and /api
 Connect /ws?matchId=demo&since=0 for full replay or omit since for live only. Only type ball advances seq. A future cursor gets HTTP 409 FUTURE_CURSOR with error.lastSeq. Fetch a fresh snapshot and resume from lastSeq. Reconnect after 1012/1013 with jitter and the last applied cursor. Refresh chat and leaderboard independently after connecting.
 
 POST /api/matches/demo/predictions with Bearer and {"innings":1,"over":1,"bucket":"0-5","gameId":"<uuid>"}. gameId optional. 201 returns prediction and serverTime. 409 returns current gameId and eligiblePrediction. GET /api/matches/demo/leaderboard is public. GET /api/matches/demo/predictions adds private viewer and picks. Both include previous and support ?gameId=. A leaderboard frame invalidates cached ranks.
+
+## Chat
+
+POST /api/matches/demo/chat requires Bearer and JSON such as `{"text":"What a six!","clientMessageId":"09ba75b5-482b-4e0b-af10-ace10c795faf"}`. Reuse the optional UUID for a retry. Different text under that ID conflicts. HTTP 201 and the chat frame share type, id, matchId, userId, name, text and createdAt. GET /api/matches/demo/chat?since=0 returns messages in ascending order and hasMore. Advance since to the last chat ID and deduplicate by ID. Invalid or blocked candidates return 422. Rate and availability errors return 429 or 503 with Retry-After.

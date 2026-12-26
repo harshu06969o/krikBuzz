@@ -11,8 +11,11 @@ from starlette.exceptions import HTTPException
 from app.config.settings import Settings, load_settings
 from app.database.session import connect, engine_for
 from app.middleware.http import http_error, invalid, observe
+from app.modules.ai.moderation import Moderator
+from app.modules.ai.provider import Gemini
 from app.modules.auth import hasher
 from app.modules.auth import router as auth_router
+from app.modules.chat import router as chat_router
 from app.modules.matches import router as match_router
 from app.modules.predictions import router as picks_router
 from app.modules.status import router as status_router
@@ -78,6 +81,8 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
     app.state.origin = settings.public_origin
     app.state.trust_gateway = settings.trust_gateway
     if not worker:
+        app.state.moderator = Moderator(Gemini(settings))
+        app.include_router(chat_router)
         app.include_router(auth_router)
         app.include_router(match_router)
         app.include_router(picks_router)

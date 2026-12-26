@@ -56,3 +56,24 @@ Added migration 002, app/realtime/hub.py, API lifespan, Docker ping and frame li
 ## Step 05
 
 Added v003_picks, domain/points, modules/predictions, workers/settlement, worker wiring and test_picks. Lock matches before checking the card and over. Full overs enqueue once. Version, points, marker and public refresh commit together. First test verified one winner of 25, crash rollback and ten points. Corrected the void fixture to pick over three because over two completed. Next 06.
+
+## Step 06 and closeout · 2026-12-26
+
+Added v004_chat, modules/chat.py, modules/ai/moderation.py, provider usage metrics, scripts/moderation_smoke.py, tests/integration/test_chat.py and additional pick race tests. Updated main, socket probe, frontend/src/features/{fans,connection}, generated schemas, tests/chat.test.tsx, Node harness, docs and README. Same local test environment as steps 02–03. No model settings available. No provider requests or deployment. No public default admin.
+
+Ran `uv run alembic upgrade head` after each revision, `uv run ruff format app tests scripts`, `uv run ruff check --fix app tests scripts`, `uv run mypy app tests scripts`, `uv run pytest -q tests/integration/test_matches.py::test_independent_replay --tb=short --disable-warnings --show-capture=no` (passed) and `uv run pytest -q tests/integration/test_chat.py tests/integration/test_picks.py --tb=short --disable-warnings --show-capture=no` (6 passed). `uv run python -m scripts.export_api`, frontend `npm.cmd run contracts`, `npm.cmd run typecheck`, `npm.cmd test` (4 passed), `node_modules/.bin/eslint src/features/fans scripts/fanout.mjs` and `node_modules/.bin/prettier --check src/features/fans scripts/fanout.mjs` passed. Step 02 frontend lint, typecheck, Vitest and build passed. Standalone WSL docker-compose --env-file backend/.env config -q passed. Docker daemon unavailable. Final full build, long checks and browser pair deferred at user request. See [benchmarks](benchmarks.md).
+
+| Gate | Status |
+|---|---|
+| M1 | Authenticated admin only, negative checks passed |
+| M2 | Persistent cricket, rollover and cadence passed locally |
+| M3 | Two peers verified, 50-client baseline pending |
+| M4 | Picks and settlement races verified, browser pair pending |
+| M5 | Throttle, chat, retry and rendering tested. Real moderation unverified |
+| M6 | Provider interface only, remaining AI paths pending |
+| M7 | Partial. Full mobile, accessibility, deployment and load pending |
+| G1 | No confirmed mapping |
+| G2 | Highlights pending |
+| Bonuses | Two replicas, offline, voice and push pending |
+
+Next is step 07 after model access. No push or infrastructure change.

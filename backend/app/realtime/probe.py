@@ -11,10 +11,8 @@ router = APIRouter()
 @router.websocket("/ws/health")
 async def probe(socket: WebSocket) -> None:
     request_id = str(uuid4())
-    origin = socket.headers.get("origin")
-    if socket.query_params or (
-        origin is not None and origin != socket.app.state.origin
-    ):
+    origins = socket.headers.getlist("origin")
+    if socket.query_params or (origins and origins != [socket.app.state.origin]):
         await socket.send_denial_response(
             JSONResponse(
                 {

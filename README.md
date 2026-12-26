@@ -2,7 +2,7 @@
 
 [Original brief](Krikbuzz.md) · [Python edition](Krikbuzz-Python.md) · [Progress](backend/docs/progress.md) · [Decisions](backend/docs/decisions.md) · [API](backend/docs/api.md)
 
-The original brief defines the event contract. The current checkout follows the Python edition for paths, stack and tooling. React with strict TypeScript lives in frontend. FastAPI, SQLAlchemy, Alembic and a separate worker live in backend. The frontend currently shows connection status.
+The original brief defines the event contract. The current checkout follows the Python edition for paths, stack and tooling. React with strict TypeScript lives in frontend. FastAPI, SQLAlchemy, Alembic and a separate worker live in backend. The connected view includes the demo score, account actions, next-over picks, rankings and moderated chat.
 
 ## Local stack
 
@@ -42,7 +42,7 @@ npm run build
 
 For the gateway suite with Compose running, use `npx playwright install chromium` then `npm run e2e` in frontend. CI also checks generated types for drift.
 
-For native development use separate local services, APP_ENV=development and PUBLIC_ORIGIN=http://127.0.0.1:5173. Migrate and seed as above. In separate backend terminals run `uv run uvicorn app.main:api --factory --no-access-log --no-proxy-headers` and `uv run python -m app.workers`. Run `npm run dev` in frontend. Keep TRUST_GATEWAY false for direct access. Compose enables it only on a private backend behind Caddy, which overwrites X-Real-IP. Uvicorn ignores forwarded headers.
+For native development use separate local services, APP_ENV=development and PUBLIC_ORIGIN=http://127.0.0.1:5173. Migrate and seed as above. In separate backend terminals run `uv run uvicorn app.main:api --factory --no-access-log --no-proxy-headers --ws websockets --ws-max-size 1024 --ws-max-queue 4 --ws-ping-interval 15 --ws-ping-timeout 10` and `uv run python -m app.workers`. Run `npm run dev` in frontend. Keep TRUST_GATEWAY false for direct access. Compose enables it only on a private backend behind Caddy, which overwrites X-Real-IP. Uvicorn ignores forwarded headers.
 
 With separately authorized provider access only, configure GEMINI_MODEL and GEMINI_API_KEY privately and run `uv run python -m app.modules.ai.preflight` in backend. Keep secrets out of frontend, logs and Git. See [capacity assumptions](backend/docs/decisions.md).
 
@@ -51,3 +51,7 @@ With separately authorized provider access only, configure GEMINI_MODEL and GEMI
 Two five-over innings, eleven per side. Only legal balls count toward 30. Bowled scores zero. Wides and no-balls add one, no-balls count as faced and grant a free hit through illegals. Odd bat runs and completed overs swap ends. Five bowlers rotate. Ten wickets, 30 legal balls or reaching the target end an innings. Ties stand and a fresh game starts immediately. A null run rate means no legal balls yet.
 
 Pick only the offered unstarted over. The first delivery including a wide closes it. The last over of innings one opens the chase pick. Only six legal balls settle. Totals include extras. Score 10 for the right bucket (0–5, 6–10, 11+), 3 for a neighbouring bucket and 0 otherwise. Unfinished and unreachable picks are void. Highest points, then exact picks, then stable user ID determine rank per game.
+
+## Fan chat
+
+Use 1–280 normalized characters. Five attempts per account and match per rolling ten seconds. Approved messages alone appear in chat. If moderation is unavailable, posts fail closed. With approved Gemini access and billing only, run `uv run python -m scripts.moderation_smoke --authorized` in backend to evaluate six English, Hindi and Hinglish cases. Counts are reported separately for false positives, misses and unavailable verdicts. See [local evidence](backend/docs/benchmarks.md).

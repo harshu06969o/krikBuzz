@@ -6,6 +6,7 @@ from google.genai import types
 from pydantic import BaseModel
 
 from app.config.settings import Settings
+from app.utils.log import event
 
 
 class Provider(Protocol):
@@ -37,5 +38,13 @@ class Gemini:
                             response_json_schema=schema.model_json_schema(),
                             max_output_tokens=256,
                         ),
+                    )
+                    usage = result.usage_metadata
+                    event(
+                        "ai_usage",
+                        schema=schema.__name__,
+                        inputTokens=usage.prompt_token_count if usage else None,
+                        outputTokens=usage.candidates_token_count if usage else None,
+                        totalTokens=usage.total_token_count if usage else None,
                     )
                     return schema.model_validate_json(result.text or "")

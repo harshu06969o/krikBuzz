@@ -38,6 +38,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches/{match}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_api_matches__match__chat_get"];
+        put?: never;
+        /** Post */
+        post: operations["post_api_matches__match__chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/signup": {
         parameters: {
             query?: never;
@@ -191,6 +209,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches/{match}/predictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Personal */
+        get: operations["personal_api_matches__match__predictions_get"];
+        put?: never;
+        /** Predict */
+        post: operations["predict_api_matches__match__predictions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{match}/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Leaderboard */
+        get: operations["leaderboard_api_matches__match__leaderboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -292,6 +345,16 @@ export interface components {
              * @default 0
              */
             wickets: number;
+        };
+        /** Candidate */
+        Candidate: {
+            /** Text */
+            text: string;
+            /**
+             * Clientmessageid
+             * Format: uuid
+             */
+            clientMessageId?: string;
         };
         /** Card */
         Card: {
@@ -418,11 +481,6 @@ export interface components {
              */
             status: "ok";
         };
-        /** History */
-        History: {
-            /** Games */
-            games: components["schemas"]["Game"][];
-        };
         /** Identity */
         Identity: {
             /** Token */
@@ -447,6 +505,33 @@ export interface components {
         Matches: {
             /** Matches */
             matches: components["schemas"]["Match"][];
+        };
+        /** Message */
+        Message: {
+            /**
+             * Type
+             * @default chat
+             * @constant
+             */
+            type: "chat";
+            /** Id */
+            id: number;
+            /** Matchid */
+            matchId: string;
+            /**
+             * Userid
+             * Format: uuid
+             */
+            userId: string;
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
         };
         /** Pick */
         Pick: {
@@ -542,6 +627,20 @@ export interface components {
             /** Gamehistory */
             gameHistory: components["schemas"]["Game"][];
         };
+        /** Submission */
+        Submission: {
+            /** Innings */
+            innings: number;
+            /** Over */
+            over: number;
+            /**
+             * Bucket
+             * @enum {string}
+             */
+            bucket: "0-5" | "6-10" | "11+";
+            /** Gameid */
+            gameId?: string | null;
+        };
         /** User */
         User: {
             /**
@@ -571,6 +670,18 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** History */
+        app__modules__chat__History: {
+            /** Messages */
+            messages: components["schemas"]["Message"][];
+            /** Hasmore */
+            hasMore: boolean;
+        };
+        /** History */
+        app__modules__matches__History: {
+            /** Games */
+            games: components["schemas"]["Game"][];
         };
     };
     responses: never;
@@ -617,6 +728,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Readiness"];
+                };
+            };
+        };
+    };
+    history_api_matches__match__chat_get: {
+        parameters: {
+            query?: {
+                since?: number;
+            };
+            header?: never;
+            path: {
+                match: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__modules__chat__History"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_api_matches__match__chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Candidate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -764,7 +943,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["History"];
+                    "application/json": components["schemas"]["app__modules__matches__History"];
                 };
             };
             /** @description Validation Error */
@@ -860,6 +1039,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ball"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    personal_api_matches__match__predictions_get: {
+        parameters: {
+            query?: {
+                gameId?: string | null;
+            };
+            header?: never;
+            path: {
+                match: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    predict_api_matches__match__predictions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Submission"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leaderboard_api_matches__match__leaderboard_get: {
+        parameters: {
+            query?: {
+                gameId?: string | null;
+            };
+            header?: never;
+            path: {
+                match: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
