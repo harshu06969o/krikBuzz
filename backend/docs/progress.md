@@ -85,3 +85,7 @@ Added revision 005, database/append, modules/ai/editorial, workers/editorial, ma
 ## Step 08
 
 Added app/modules/ask.py, ai/intent and answers, tests/unit/test_ask, integration rollover check, scripts/ask_smoke.py and wire types. Ran uv run pytest tests/unit/test_ask.py -q --tb=short --disable-warnings. All 52 exact fixtures passed on the deterministic path, including 38 answers and 14 refusals or clarification requests. Zero false refusals or unsupported answers in this set. No live parsing evidence. Next 09.
+
+## Steps 09–10
+
+Updated frontend/src/App.tsx, features/{connection,match,fans}, styles, assets/ground.svg, index, scripts/screens.mjs and tests/journeys.spec.ts. Live uses one tab socket and contiguous catch-up before applying each scorecard. Sign in again after reload. Node 24 Windows, Caddy loopback 13010, real Python API, worker, PostgreSQL and Redis. npm.cmd run build, node scripts/screens.mjs and playwright test journeys --workers=1 passed after fixing an ambiguous locator, premature focus and 200% text overflow at 320. Two contexts checked signup, picks, ranks, Ask, reconnect and logout. Chat showed the unavailable path with no credentials. Screens in screens/. Ran uv run pytest -qs tests/integration/test_cadence.py tests/integration/test_question.py --tb=short --disable-warnings --show-capture=no. Both passed including rollover while answering. Next 11.

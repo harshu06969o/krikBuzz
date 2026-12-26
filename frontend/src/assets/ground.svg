@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="360" viewBox="0 0 740 360" preserveAspectRatio="xMaxYMid slice">
+<defs>
+ <linearGradient id="sky" x2="1" y2="1"><stop stop-color="#15394a"/><stop offset="1" stop-color="#146763"/></linearGradient>
+ <linearGradient id="veil"><stop stop-color="#102838"/><stop offset=".43" stop-color="#122f3e" stop-opacity=".94"/><stop offset="1" stop-color="#163a46" stop-opacity=".13"/></linearGradient>
+ <pattern id="stands" width="17" height="11" patternUnits="userSpaceOnUse"><path d="M1 2h4m6 4h2" stroke="#89b4b2" stroke-width="2"/><circle cx="8" cy="9" r="1" fill="#dcfa8a"/></pattern>
+ <pattern id="light" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="2.5" fill="#e2ffcb"/></pattern>
+ <radialGradient id="halo"><stop stop-color="#ddffc2" stop-opacity=".5"/><stop offset="1" stop-color="#ddffc2" stop-opacity="0"/></radialGradient>
+ <g id="tower"><path d="M-16 125 -2 0h6l10 125m-24-33 20-24-17-20 12-15-9-13" fill="none" stroke="#103041" stroke-width="5"/><rect width="61" height="33" rx="3" x="-31" y="-16" fill="#173747"/><rect x="-28" y="-14" width="56" height="28" fill="url(#light)"/><ellipse rx="110" ry="80" fill="url(#halo)"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h740v360H0z"/>
+<g stroke="#84c1b5" fill="none" opacity=".24"><circle cx="580" cy="212" r="188"/><circle cx="580" cy="212" r="180"/><circle cx="580" cy="212" r="172"/><path d="M320 230 740 84M307 200 740 116M350 132 740 201"/></g>
+<path d="M340 234 650 100 740 139V245" fill="#82c3ae" opacity=".1"/>
+<use href="#tower" transform="translate(664 122) rotate(9)"/><use href="#tower" transform="translate(439 161) rotate(-9) scale(.58)"/>
+<path d="M200 180Q470 260 740 160V360H200" fill="#102c3a"/>
+<path d="M200 188Q470 270 740 168V260Q470 307 200 235" fill="url(#stands)"/>
+<path d="M240 186Q470 265 740 160M200 225Q470 300 740 206" fill="none" stroke="#91d5b8" stroke-width="3"/>
+<path d="M200 278Q500 228 740 260V360H200" fill="#328475"/>
+<ellipse cx="505" cy="334" rx="345" ry="78" fill="#287467" stroke="#85b699" stroke-width="2"/>
+<path d="M420 309 671 305 643 285 468 286z" fill="#639582"/>
+<g stroke="#add0af" fill="none" stroke-width="2"><path d="M460 311 490 282m157 29-23-29M474 298v-26m5 26v-26m5 26v-26M622 298v-26m5 26v-26m5 26v-26"/></g>
+<path fill="url(#veil)" d="M0 0h740v360H0z"/><path fill="#0b1725" opacity=".6" d="M0 282H740V360H0Z"/>
+</svg>

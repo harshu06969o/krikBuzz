@@ -5,13 +5,21 @@ from time import monotonic
 from uuid import uuid4
 
 from httpx import AsyncClient
+from pydantic import BaseModel
 from sqlalchemy import text
 
 from app.database.append import append
 from app.database.seed import seed
 from app.database.session import Resources
 from app.domain.cricket import Outcome
+from app.workers.editorial import claim, process
 from app.workers.simulator import supervise
+
+
+class SlowProvider:
+    async def generate[T: BaseModel](self, prompt: str, schema: type[T]) -> T:
+        await asyncio.sleep(8)
+        return schema.model_validate(dict(line="No run for {batter} off {bowler}."))
 
 
 async def test_cadence(live: tuple[Resources, AsyncClient]) -> None:
@@ -30,8 +38,11 @@ async def test_cadence(live: tuple[Resources, AsyncClient]) -> None:
         """),
             dict(m=match),
         )
+    job = await claim(sessions, True, match)
+    assert job
     seen: list[float] = []
     async with asyncio.TaskGroup() as group:
+        model = group.create_task(process(sessions, job, SlowProvider()))
         first = group.create_task(supervise(sessions))
         second = group.create_task(supervise(sessions))
         async with asyncio.timeout(18):
@@ -57,6 +68,7 @@ async def test_cadence(live: tuple[Resources, AsyncClient]) -> None:
                 dict(m=match),
             )
         ).all()
+    assert model.result()
     assert len(rows) == 5 and rows[0].game_id != rows[-1].game_id
     gaps = [
         (b.created_at - a.created_at).total_seconds()
