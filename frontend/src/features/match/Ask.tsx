@@ -1,3 +1,4 @@
+import { Voice } from './Voice';
 import { useState } from 'react';
 import { Sparkles, ArrowUp, Trash2 } from 'lucide-react';
 import { request, root, type Types } from './live';
@@ -55,6 +56,7 @@ export function Ask({ online, evidence }: { online: boolean; evidence: (seq: num
           <ArrowUp />
         </button>
       </form>
+      <Voice edit={edit} answer={history[0]?.r.answer ?? ''} online={online && !busy} />
       <div className="suggest">
         {[
           'Who is the top scorer?',

@@ -19,13 +19,14 @@ from app.modules.auth import router as auth_router
 from app.modules.chat import router as chat_router
 from app.modules.matches import router as match_router
 from app.modules.predictions import router as picks_router
+from app.modules.push import router as push_router
 from app.modules.status import router as status_router
 from app.realtime import relay
 from app.realtime.hub import Hub, listen
 from app.realtime.hub import router as stream_router
 from app.realtime.probe import router as probe_router
 from app.utils.log import event
-from app.workers import editorial
+from app.workers import editorial, push
 from app.workers.settlement import run as settle
 from app.workers.simulator import supervise
 
@@ -54,6 +55,8 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
                             group.create_task(editorial.metrics(pool)),
                             group.create_task(relay.publish(pool, settings)),
                         ]
+                        if settings.push_enabled:
+                            writers.append(group.create_task(push.run(pool, settings)))
                         if settings.ai_configured:
                             writers.extend(
                                 group.create_task(
@@ -107,6 +110,10 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
     app.state.origin = settings.public_origin
     app.state.trust_gateway = settings.trust_gateway
     if not worker:
+        app.state.push_key = (
+            settings.vapid_public_key if settings.push_enabled else None
+        )
+        app.include_router(push_router)
         app.state.parser = Gemini(settings)
         app.state.ask_slots = asyncio.Semaphore(3)
         app.include_router(ask_router)

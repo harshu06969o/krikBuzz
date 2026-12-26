@@ -1,3 +1,4 @@
+import { save } from './offline';
 import { create } from 'zustand';
 import type { components } from '../../services/api';
 export type Types = components['schemas'];
@@ -79,7 +80,7 @@ export function connect() {
   let ended = false,
     loading = false,
     queued = false,
-    away = false,
+    away = !!get().saved,
     recovering = false;
   let ws: WebSocket | undefined,
     retry = 0,
@@ -165,6 +166,10 @@ export function connect() {
   }
   async function sync() {
     if (ended) return;
+    if (!navigator.onLine) {
+      reconnect();
+      return;
+    }
     if (loading) {
       queued = true;
       return;
@@ -208,6 +213,7 @@ export function connect() {
       const online = ws?.readyState === WebSocket.OPEN;
       set((s) => ({
         snap,
+        saved: Date.now(),
         rows,
         status: online ? 'Live' : 'Connecting',
         recap: missed.size ? [...s.recap, ...missed.values()].slice(-32) : s.recap,
@@ -217,6 +223,7 @@ export function connect() {
         away = false;
         recovering = false;
       }
+      void save(snap).catch(() => undefined);
       open(cursor);
     } catch {
       if (!ended) {

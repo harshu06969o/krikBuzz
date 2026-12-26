@@ -1,3 +1,4 @@
+import { Alerts } from './Alerts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Trophy, Send, LockKeyhole, X, MessagesSquare, ChartNoAxesColumn } from 'lucide-react';
@@ -248,6 +249,7 @@ export function useFan(s: Snap) {
       </Modal>
     ) : modal === 'account' ? (
       <Modal title={me?.user.name ?? 'Account'} close={close}>
+        {me && <Alerts token={me.token} />}
         {feedback}
         <button
           disabled={busy}

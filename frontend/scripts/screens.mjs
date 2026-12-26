@@ -1,3 +1,4 @@
+/* global document */
 import { chromium } from 'playwright';
 import process from 'node:process';
 import { mkdir } from 'node:fs/promises';

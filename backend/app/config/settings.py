@@ -27,6 +27,18 @@ class Settings(BaseSettings):
     node_id: str = Field("local", pattern=r"^[A-Za-z0-9_-]{1,32}$")
     pool_size: int = Field(5, ge=1, le=50)
     dependency_timeout: float = Field(2, ge=0.1, le=10)
+    vapid_private_key: SecretStr | None = None
+    vapid_public_key: str = ""
+    vapid_contact: str = ""
+
+    @property
+    def push_enabled(self) -> bool:
+        return bool(
+            self.vapid_private_key
+            and self.vapid_public_key
+            and self.vapid_contact.startswith("mailto:")
+        )
+
     gemini_api_key: SecretStr | None = None
     gemini_model: str = ""
     ai_timeout_seconds: int = Field(12, ge=1, le=60)

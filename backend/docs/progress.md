@@ -93,3 +93,7 @@ Updated frontend/src/App.tsx, features/{connection,match,fans}, styles, assets/g
 ## Step 11
 
 Added realtime/relay.py, node metrics and IDs, worker publishing, Compose second API and Caddy round robin. Standalone docker-compose --env-file backend/.env config -q, uv run ruff check app, uv run mypy app passed. Windows Caddy 2.11.9 at 127.0.0.1:13010 proxied two independent Uvicorn processes on 13011/13012 with shared isolated services. With A stopped, gateway returned HTTP 200 from B. After A restarted readiness alternated A/B. Worker restarted against the same match. No external host authorized. Next 12.
+
+## Step 12
+
+Added frontend manifest, four raster icons, scripts/shell.mjs and worker.js, public IndexedDB snapshot, voice input, read-aloud and account Alerts. Added migration 006, push API and background adapter, settings and pinned dependencies, annotations and push tests. uv run alembic upgrade head, uv run ruff check app tests scripts, uv run mypy app tests scripts and uv run pytest tests/integration/test_push.py -q passed including six synthetic endpoint and expiry checks. Browser permission and actual delivery need a supported device and configured VAPID. Next 13.

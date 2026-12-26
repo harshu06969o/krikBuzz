@@ -16,6 +16,7 @@ import {
 import styles from './App.module.css';
 import './styles/match.css';
 
+import { restore } from './features/match/offline';
 const pages = ['Live', 'Scorecard', 'Fans', 'Ask'];
 const icons = [Radio, TableProperties, UsersRound, Sparkles];
 function Theme({ light, toggle }: { light: boolean; toggle: () => void }) {
@@ -49,6 +50,20 @@ export function App() {
   );
   const snap = useLive((s) => s.snap);
   const [started, start] = useState(false);
+  useEffect(() => {
+    void restore()
+      .then((saved) => {
+        if (saved && !useLive.getState().snap) {
+          useLive.setState({
+            ...saved,
+            rows: saved.snap.recentBalls,
+            status: navigator.onLine ? 'Reconnecting' : 'Offline',
+          });
+          start(true);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
   useEffect(() => {
     if (started) return connect();
   }, [started]);
@@ -95,12 +110,25 @@ export function Start({ start }: { start: () => void }) {
   );
 }
 function Match({ s, theme }: { s: Snap; theme: React.ReactNode }) {
-  const [page, go] = useState(0);
+  const [page, go] = useState(() => (navigator.onLine ? 0 : 1));
   const [detail, inspect] = useState<Ball>();
   const [failure, fail] = useState(false);
-  const { status, recap } = useLive();
+  useEffect(() => {
+    const seq = Number(new URLSearchParams(location.search).get('ball'));
+    if (navigator.onLine && Number.isSafeInteger(seq) && seq > 0)
+      void range(seq - 1, seq)
+        .then((rows) => inspect(rows[0]))
+        .catch(() => fail(true));
+  }, []);
+  const { status, recap, saved } = useLive();
   const fan = useFan(s);
   async function evidence(seq: number) {
+    if (!fan.online) {
+      const row = useLive.getState().rows.find((b) => b.seq === seq);
+      if (row) inspect(row);
+      else fail(true);
+      return;
+    }
     try {
       const [b] = await range(seq - 1, seq);
       if (!b) throw Error();
@@ -151,6 +179,11 @@ function Match({ s, theme }: { s: Snap; theme: React.ReactNode }) {
           )}
         </div>
         {fan.online && <h2 className="sr">Connected</h2>}
+        {!fan.online && saved && (
+          <p className="callout">
+            Saved scorecard · {new Date(saved).toLocaleString()} · Updates paused
+          </p>
+        )}
         {fan.feedback}
         {recap.length > 0 && (
           <section className="callout">

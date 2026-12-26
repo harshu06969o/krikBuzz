@@ -6,6 +6,9 @@ import { App } from './App';
 import { Boundary } from './components/ui/Boundary';
 import './styles/base.css';
 
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+}
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: true } },
 });

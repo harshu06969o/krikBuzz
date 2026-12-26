@@ -14,6 +14,8 @@ dependencies = [
     "google-genai>=1.55,<3",
     "websockets>=15,<17",
     "argon2-cffi>=25,<27",
+    "pywebpush>=2.5.0",
+    "requests>=2.34.2",
 ]
 
 [dependency-groups]
@@ -23,6 +25,7 @@ dev = [
     "httpx>=0.28,<1",
     "mypy>=1.18,<3",
     "ruff>=0.14,<1",
+    "types-requests>=2.33.0.20261030",
 ]
 
 [tool.pytest.ini_options]
@@ -35,6 +38,7 @@ pythonpath = ["."]
 select = ["E", "F", "I", "UP", "B", "ASYNC"]
 
 [tool.mypy]
+mypy_path = "stubs"
 strict = true
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]

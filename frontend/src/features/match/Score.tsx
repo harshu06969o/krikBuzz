@@ -215,6 +215,7 @@ export function Detail({ s, b }: { s: Snap; b: Ball }) {
 
 export function Feed({ s }: { s: Snap }) {
   const rows = useLive((x) => x.rows);
+  const active = useLive((x) => x.status === 'Live');
   const [filter, choose] = useState('All');
   const [older, save] = useState<Ball[]>([]);
   const [error, show] = useState(false);
@@ -305,7 +306,7 @@ export function Feed({ s }: { s: Snap }) {
       })}
       {error && <p>Could not load older balls.</p>}
       {(source[0]?.seq ?? 0) > 1 && (
-        <button className="plain" disabled={busy} onClick={() => void more()}>
+        <button className="plain" disabled={busy || !active} onClick={() => void more()}>
           <ArrowDown />
           Earlier deliveries
         </button>

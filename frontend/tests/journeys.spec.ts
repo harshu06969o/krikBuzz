@@ -84,3 +84,27 @@ test('keyboard and text scaling', async ({ page }) => {
   expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320);
   await page.screenshot({ path: 'test-results/zoom.png' });
 });
+
+test('public scorecard survives offline reload', async ({ page, context }) => {
+  await page.goto('/');
+  await expect(page.locator('.matchline .live')).toBeVisible();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText(/Saved scorecard/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Scorecard' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+  const paths = await page.evaluate(async () =>
+    Promise.all(
+      (await caches.keys()).map(async (k) =>
+        (await (await caches.open(k)).keys()).map((r) => new URL(r.url).pathname),
+      ),
+    ),
+  );
+  expect(paths.flat().some((p) => p.startsWith('/api') || p.startsWith('/ws'))).toBe(false);
+  await context.setOffline(false);
+  await expect(page.locator('.matchline .live')).toBeVisible({ timeout: 15000 });
+});
