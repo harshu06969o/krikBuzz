@@ -63,14 +63,14 @@ CASES = [
         "Jay — 5 runs.",
         ["Jay runs", "runs by Jay", "Jay ne kitne run banaye"],
     ),
-    ("bowling", "game", "Jay — 1 wickets.", ["most wickets", "leading wicket takers"]),
+    ("bowling", "game", "Jay — 1 wicket.", ["most wickets", "leading wicket takers"]),
     (
         "boundaries",
         "current",
-        "1 boundaries (1 fours, 0 sixes).",
+        "1 boundary (1 four, 0 sixes).",
         ["boundaries", "fours and sixes"],
     ),
-    ("extras", "first", "2 extras (1 wides, 1 no-balls).", ["first innings extras"]),
+    ("extras", "first", "2 extras (1 wide, 1 no-ball).", ["first innings extras"]),
     ("last_over", "first", "Over 1 yielded 7 runs.", ["first innings last over"]),
     (
         "last_wicket",
@@ -87,7 +87,7 @@ CASES = [
     (
         "recent",
         "first",
-        "1 runs from the last 5 legal balls.",
+        "1 run from the last 5 legal balls.",
         ["first innings last 5 legal balls"],
     ),
     (

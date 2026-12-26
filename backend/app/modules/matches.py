@@ -266,7 +266,7 @@ async def snapshot(match: str, db: DB) -> Snapshot:
         server_time=row.stamp,
         eligible_prediction=card.eligible(),
         completed_innings=[Card.model_validate(row.first)] if row.innings == 2 else [],
-        recent_balls=await batch(db, match, max(0, head - 24), head),
+        recent_balls=await batch(db, match, max(0, head - 36), head),
         roster=[Player.model_validate(p) for p in players.mappings()],
         reports={
             r.innings: Summary.model_validate(

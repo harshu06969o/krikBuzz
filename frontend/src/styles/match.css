@@ -619,7 +619,7 @@ dialog .primary {
     font-size: 0.85rem;
   }
   .strip > div + div {
-    opacity: 0.84;
+    opacity: 1;
   }
   header > div {
     padding: 10px 14px !important;

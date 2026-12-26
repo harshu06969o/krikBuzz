@@ -9,12 +9,18 @@ def scope_number(plan: Intent, current: int) -> int:
     return {"current": current, "first": 1, "second": 2, "game": 0}[plan.scope]
 
 
+def units(n: int, noun: str) -> str:
+    plurals = {"boundary": "boundaries", "six": "sixes", "delivery": "deliveries"}
+    label = noun if n == 1 else plurals.get(noun, noun + "s")
+    return f"{n} {label}"
+
+
 def leaders(totals: Counter[str], names: dict[str, str], unit: str) -> str:
     top = max(totals.values(), default=0)
     if not top:
         return f"No {unit} recorded yet."
     tied = ", ".join(names[k] for k in sorted(totals) if totals[k] == top)
-    return f"{tied} — {top} {unit}."
+    return f"{tied} — {units(top, unit[:-1])}."
 
 
 def render(
@@ -46,7 +52,7 @@ def render(
     if kind == "overs":
         return f"{balls // 6}.{balls % 6} overs ({balls} legal balls).", refs
     if kind == "wickets":
-        return f"{len(wickets)} wickets.", [f.seq for f in wickets]
+        return f"{units(len(wickets), 'wicket')}.", [f.seq for f in wickets]
     if kind == "rate":
         return (
             f"{runs * 6 / balls:.2f} runs per over." if balls else "No legal balls yet."
@@ -59,7 +65,11 @@ def render(
         if kind == "target":
             return f"Target {target} runs.", refs
         if kind == "needed":
-            return f"{needed} runs needed from {30 - balls} legal balls.", refs
+            return (
+                f"{units(needed, 'run')} needed from "
+                f"{units(30 - balls, 'legal ball')}.",
+                refs,
+            )
         if balls == 30 or not needed or len(wickets) == 10:
             return "Chase complete.", refs
         return f"{needed * 6 / (30 - balls):.2f} runs required per over.", refs
@@ -76,21 +86,22 @@ def render(
         who = plan.player
         if who not in totals:
             return f"{names[who]} has faced no counted balls.", []
-        return f"{names[who]} — {totals[who]} runs.", [
+        return f"{names[who]} — {units(totals[who], 'run')}.", [
             f.seq for f in rows if f.batter == who
         ][-8:]
     if kind == "boundaries":
         boundaries = [f for f in rows if f.outcome.bat in (4, 6)]
         fours = sum(f.outcome.bat == 4 for f in boundaries)
         return (
-            f"{len(boundaries)} boundaries ({fours} fours, "
-            f"{len(boundaries) - fours} sixes)."
+            f"{units(len(boundaries), 'boundary')} ({units(fours, 'four')}, "
+            f"{units(len(boundaries) - fours, 'six')})."
         ), [f.seq for f in boundaries[-8:]]
     if kind == "extras":
         extras = [f for f in rows if not f.outcome.legal]
         wd = sum(f.outcome == Outcome.WIDE for f in extras)
         return (
-            f"{len(extras)} extras ({wd} wides, {len(extras) - wd} no-balls).",
+            f"{units(len(extras), 'extra')} ({units(wd, 'wide')}, "
+            f"{units(len(extras) - wd, 'no-ball')}).",
             [f.seq for f in extras[-8:]],
         )
     if kind == "last_wicket":
@@ -114,7 +125,7 @@ def render(
         if not selected:
             return f"No {unit} yet.", []
         return (
-            f"{sum(f.outcome.runs for f in selected)} runs from the last "
-            f"{len(selected)} {unit}."
+            f"{units(sum(f.outcome.runs for f in selected), 'run')} from the last "
+            f"{units(len(selected), 'legal ball' if plan.legal else 'delivery')}."
         ), [f.seq for f in selected]
     raise ValueError("Invalid intent")

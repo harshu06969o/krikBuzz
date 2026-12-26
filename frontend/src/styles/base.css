@@ -41,9 +41,7 @@ button {
   justify-content: center;
   gap: 8px;
   border-radius: 12px;
-  transition:
-    background-color 0.18s,
-    color 0.18s;
+  transition: transform 0.12s;
 }
 button:disabled {
   cursor: wait;
