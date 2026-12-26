@@ -1,3 +1,3 @@
 # Forward migrations
 
-Run `uv run alembic revision --autogenerate -m "describe change"` from backend after importing model metadata in env.py. Review constraints, downgrade safety and data compatibility before applying. Step 01 owns no application tables.
+Step 01 had no application tables. Alembic revision 001_live creates the initial schema without dropping data. Apply with one migration owner, then run python -m app.database.seed. Keep the SQL file beside its revision, one statement ending per line. Add reviewed forward revisions manually. The SQL schema is authoritative and ORM metadata is empty. Never autogenerate drops. Back up before deployment and test restores on an isolated database.

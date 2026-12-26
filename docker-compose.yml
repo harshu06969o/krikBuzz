@@ -9,6 +9,7 @@ x-python: &python
   pull_policy: never
   env_file: backend/.env
   environment:
+    TRUST_GATEWAY: "true"
     POSTGRES_HOST: postgres
     REDIS_HOST: redis
   networks: [private, outbound]
@@ -62,7 +63,7 @@ services:
     build: ./backend
     pull_policy: build
     depends_on: *data
-    command: ["alembic", "upgrade", "head"]
+    command: ["sh", "-ec", "alembic upgrade head && python -m app.database.seed"]
     restart: "no"
   backend:
     <<: *running

@@ -2,7 +2,7 @@
 
 ## 2026-12-21 · Step 01 foundation
 
-Follow the original [Krikbuzz.md](../Krikbuzz.md) through step 01. Use npm workspaces, [Node 26 LTS](https://nodejs.org/en/about/previous-releases), strict TypeScript, React, Vite, TanStack Query, Express, ws, Zod, pg, the Redis client and the official Gemini SDK. Use built-in Node facilities for environment loading, request IDs, JSON logging and command orchestration. Keep socket stream state and cricket domain logic for their named steps. Use one image with the built SPA and separate commands for API, worker and migration. A separate Python edition arrived during this step. Its opening instruction says to finish this prompt and reconcile at step 02.
+Follow the original [Krikbuzz.md](../../Krikbuzz.md) through step 01. Use npm workspaces, [Node 26 LTS](https://nodejs.org/en/about/previous-releases), strict TypeScript, React, Vite, TanStack Query, Express, ws, Zod, pg, the Redis client and the official Gemini SDK. Use built-in Node facilities for environment loading, request IDs, JSON logging and command orchestration. Keep socket stream state and cricket domain logic for their named steps. Use one image with the built SPA and separate commands for API, worker and migration. A separate Python edition arrived during this step. Its opening instruction says to finish this prompt and reconcile at step 02.
 
 ## 2026-12-21 · Hosting selected, access pending
 
@@ -20,3 +20,9 @@ At one delivery every 2.5 seconds, before retries, moderation, Ask and summaries
 | One call per four deliveries |      6 |   360 |  8,640 |    43,200 |
 
 Four-ball batching adds up to 7.5 seconds of collection delay. Prefer one per ball where measured capacity permits. Reserve headroom for other features. Estimate daily cost from representative input and output tokens per call multiplied by the respective current prices per million tokens, divided by one million and multiplied by calls per day. Account for retries and other billable tokens. A single synthetic response cannot establish sustained throughput or production cost.
+
+## Step 02 · 2026-12-26
+
+No event clarification received. Restored the original brief byte-for-byte from 4f0a602. The [Python edition](../../Krikbuzz-Python.md) supersedes stack and path instructions following the already committed Python migration. Preserve the original HTTP and socket shapes. Step 01 had no application migrations or data to transform. Use reviewed forward SQL through Alembic and a separate idempotent seed.
+
+Email is trimmed, lowercase ASCII with a dotted domain. Registration forbids extra fields. Use Argon2id with 64 MiB, three passes, one lane, random salts and two parallel hashes per API process, reviewed against [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Use the same verification work on unknown accounts. Tokens contain 32 random bytes, only SHA-256 digests are stored and sessions expire after 12 hours. Bearer dependencies fetch current roles per request. Redis counts login and signup together per minute per account (10) and address (40). Refuse when Redis is unavailable. Trust only the explicit private gateway configuration. Keep the 8 KiB limit even on chunked uploads. No public admin or promotion flow.

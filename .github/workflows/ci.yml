@@ -3,16 +3,56 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  foundation:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      pg:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: isolated
+          POSTGRES_DB: krik_test
+        ports: ["5432:5432"]
+      cache:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: .nvmrc
-      - run: npm run verify
-      - run: docker compose up --build -d --wait --wait-timeout 120
-      - run: node ops/smoke.ts
+          node-version-file: frontend/.nvmrc
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.9"
+      - name: Test isolated services and export schemas
+        working-directory: backend
+        env:
+          APP_ENV: test
+          DATABASE_URL: postgresql://postgres:isolated@127.0.0.1/krik_test
+          REDIS_URL: redis://:isolated@127.0.0.1
+        run: |
+          docker exec ${{ job.services.cache.id }} redis-cli CONFIG SET requirepass isolated
+          uv sync --locked
+          uv run ruff format --check app tests scripts
+          uv run ruff check app tests scripts
+          uv run mypy app tests scripts
+          uv run alembic upgrade head
+          uv run python -m app.database.seed
+          uv run pytest -q
+          uv run python -m scripts.export_api
+      - working-directory: frontend
+        run: |
+          npm ci
+          npm run contracts
+          git diff --exit-code -- openapi.json src/services/api.d.ts
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+      - run: |
+          python backend/scripts/init_env.py
+          docker compose --env-file backend/.env up --build -d --wait --wait-timeout 180
+          npm --prefix frontend run e2e
       - if: always()
-        run: docker compose down
+        run: docker compose --env-file backend/.env down

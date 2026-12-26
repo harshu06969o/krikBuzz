@@ -1,6 +1,6 @@
-# Step 01 wire examples
+# Wire examples
 
-Start the stack per [README](../README.md). Use curl.exe in Windows PowerShell. Every HTTP response carries a fresh X-Request-Id. Example UUIDs below stand for the ID in the matching response header. Probes are public.
+Start the stack per [README](../../README.md). Use curl.exe in Windows PowerShell. Every HTTP response carries a fresh X-Request-Id. Example UUIDs below stand for the ID in the matching response header. Probes are public.
 
 ## Liveness
 
@@ -76,3 +76,7 @@ A valid upgrade returns HTTP 101, one text frame `{"status":"ok"}`, then close c
 ```
 
 Match sockets and replay start in step 04. The probe makes no claim about live match data.
+
+## Identity
+
+POST /api/auth/signup with JSON `{"name":"Sky","email":"sky@example.test","password":"<unique private password>"}` returns 201. POST /api/auth/login with only email and password returns 200. Both return `{"token":"<opaque>","user":{"id":"<uuid>","name":"Sky","email":"sky@example.test","role":"fan"}}`. Send `Authorization: Bearer <opaque>` to GET /api/auth/me for the user object and POST /api/auth/logout for 204. Bad credentials or an invalid session return 401, duplicate email 409, malformed fields 422 and throttling 429. Requests with an Origin must exactly match PUBLIC_ORIGIN.

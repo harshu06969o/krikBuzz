@@ -1,46 +1,47 @@
 # Krikbuzz Live
 
-Step 01 provides a connection screen and service probes. Identity, match data and simulation start in later steps. See [the brief](Krikbuzz.md), [working instructions](AGENTS.md), [progress](docs/progress.md), [decisions](docs/decisions.md) and [wire examples](docs/api.md).
+[Original brief](Krikbuzz.md) · [Python edition](Krikbuzz-Python.md) · [Progress](backend/docs/progress.md) · [Decisions](backend/docs/decisions.md) · [API](backend/docs/api.md)
 
-## Clean checkout
+The original brief defines the event contract. The current checkout follows the Python edition for paths, stack and tooling. React with strict TypeScript lives in frontend. FastAPI, SQLAlchemy, Alembic and a separate worker live in backend. The frontend currently shows connection status.
 
-Use [Node.js](https://nodejs.org/en/about/previous-releases) 26.15.1 with npm and Docker Compose v2.24+ running Linux containers. On Windows, run Docker Desktop with its WSL 2 backend and use PowerShell or a Docker-integrated WSL distro. In PowerShell, use `npm.cmd` if local policy blocks `npm.ps1`. Run from the repository root. No local env file, database, provider key or paid service is required.
+## Local stack
 
-| Action                                                                  | Command                                                  |
-| ----------------------------------------------------------------------- | -------------------------------------------------------- |
-| Build from the lockfile, start services, migrate and wait for readiness | `docker compose up --build -d --wait --wait-timeout 120` |
-| Verify in a separate disposable project, even with the app running      | `npm run verify`                                         |
-| Stop the development stack and preserve volumes                         | `docker compose down`                                    |
+Use Docker Desktop with Linux containers or Docker Compose v2.24+, Python 3.12 and uv 0.13.9. From the repo root in PowerShell or Bash run
 
-Open [Krikbuzz Live](http://127.0.0.1:3000). Run `node ops/smoke.ts` for health, readiness, a deep link and one socket frame against that running stack. Check `docker compose ps -a` and `docker compose logs --tail=50` on failure. A successful migration job exits with code 0. Repeat it with `docker compose run --rm migrate`. Avoid sharing logs without review.
+```sh
+uv run --no-project --python 3.12 backend/scripts/init_env.py
+docker compose --env-file backend/.env up --build -d --wait --wait-timeout 180
+```
 
-Docker builds one nonroot runtime for the API, worker and migration job. The worker currently exposes private health endpoints only. SIGINT and SIGTERM stop acceptance, drain requests and close clients with an eight-second process deadline. The local override publishes only loopback ports 3000, 55432 and 56379. Never deploy the default development stack publicly.
+The initializer only creates missing ignored env files with random local passwords. Use fresh development credentials and leave URL overrides blank in Compose. Open http://127.0.0.1:3000 or request /api/health and /api/ready. Only Caddy publishes loopback ports. The migration job upgrades and seeds before the API and worker start. Stop with `docker compose --env-file backend/.env down` to retain named volumes. Never deploy development settings publicly.
 
-## Source development
+Create an admin privately with `docker compose --env-file backend/.env exec backend python -m app.admin` in an interactive terminal. Use a fresh address, a display name and a unique 12–128 character password. Repeating with the same admin leaves the password unchanged. An existing fan address is refused. No default accounts. Send tokens only via Authorization, keep them in memory and log in again after reloading.
 
-Use one OS for each checkout's node_modules. Run `npm ci` and copy `.env.example` to `.env` once if absent. Start only the dependencies with `docker compose up -d --wait postgres redis`. Run `npm run migrate` then `npm run dev:api` and `npm run dev:web` in separate terminals. Open [Vite](http://127.0.0.1:5173). Both /api and /ws proxy to the API. Stop the two terminals with Ctrl+C and use the shutdown command above.
+## Local verification
 
-`npm run format` writes formatting. Verification runs a clean install in the checks image, then `npm run check` for formatting, ESLint, strict TypeScript, the production build and Vitest. Tests require isolated, test-only PostgreSQL and Redis. The verifier removes only its random project's volumes. CI also boots the runtime image and runs the smoke command. Use [the staging recipe](docs/staging.md) only with authorized infrastructure.
+For source development use Node 24 with npm and Python 3.12. Set APP_ENV=test and supply DATABASE_URL and REDIS_URL pointing at **isolated disposable** PostgreSQL 16 and Redis 7 with passwords. Do not run tests against development or production data. Use npm.cmd on Windows when needed.
 
-### Native Linux or WSL verification without Docker
+```sh
+cd backend
+uv sync --locked
+uv run alembic upgrade head
+uv run python -m app.database.seed
+uv run ruff format --check app tests scripts
+uv run ruff check app tests scripts
+uv run mypy app tests scripts
+uv run pytest -q
+uv run python -m scripts.export_api
+cd ../frontend
+npm ci
+npm run contracts
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-Use a checkout in the Linux filesystem, Linux Node 26.15.1, Bash, PostgreSQL 16 server and client tools including pg_config, and Redis 7 server and CLI. As a regular user, run `npm ci && bash ops/verify-wsl.sh`. The script starts temporary loopback services on free ports, runs the same check suite, stops them and removes only their temporary data. This path does not build Docker images.
+For the gateway suite with Compose running, use `npx playwright install chromium` then `npm run e2e` in frontend. CI also checks generated types for drift.
 
-## Configuration
+For native development use separate local services, APP_ENV=development and PUBLIC_ORIGIN=http://127.0.0.1:5173. Migrate and seed as above. In separate backend terminals run `uv run uvicorn app.main:api --factory --no-access-log --no-proxy-headers` and `uv run python -m app.workers`. Run `npm run dev` in frontend. Keep TRUST_GATEWAY false for direct access. Compose enables it only on a private backend behind Caddy, which overwrites X-Real-IP. Uvicorn ignores forwarded headers.
 
-| Variable                     | Use                                                                                           |
-| ---------------------------- | --------------------------------------------------------------------------------------------- |
-| NODE_ENV                     | Explicit development, test or production. Only development gets the defaults in .env.example. |
-| PORT                         | API or worker TCP port from 1 through 65535. Worker has its own container.                    |
-| PUBLIC_ORIGIN                | Exact browser origin without trailing slash. Production requires HTTPS.                       |
-| DATABASE_URL                 | PostgreSQL connection URI with database name. Required by migrations.                         |
-| REDIS_URL                    | redis or rediss URI. Both data services require passwords in production.                      |
-| GEMINI_MODEL, GEMINI_API_KEY | Optional for boot. Both required by the manual preflight.                                     |
-
-Production injects variables at runtime. Keep secrets in ignored .env files or an external secret store. Never prefix secrets with VITE_. The browser reads same-origin endpoints only.
-
-## Manual AI check
-
-With approved model access and billing terms, set the two Gemini variables privately after `npm ci`, then run `npm run ai:preflight`. It sends at most one synthetic request through the official SDK, with no retries, 256 output tokens, a 12-second request timeout and 15-second watchdog. It validates [structured output](https://ai.google.dev/gemini-api/docs/structured-output) against exactly `{"runs":4}`. A missing setting, timeout, refused request, or invalid response exits nonzero. A real request may incur charges. CI never sends one.
-
-Output separates the configured name from the returned model version, includes token usage and selected numeric quota headers when supplied, and uses null for missing evidence. Confirm [project limits in AI Studio](https://aistudio.google.com/rate-limit?timeRange=last-28-days), eligibility and billing independently. See [the call budget](docs/decisions.md).
+With separately authorized provider access only, configure GEMINI_MODEL and GEMINI_API_KEY privately and run `uv run python -m app.modules.ai.preflight` in backend. Keep secrets out of frontend, logs and Git. See [capacity assumptions](backend/docs/decisions.md).

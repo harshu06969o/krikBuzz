@@ -1,3 +1,5 @@
+import asyncio
+import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -9,6 +11,8 @@ from starlette.exceptions import HTTPException
 from app.config.settings import Settings, load_settings
 from app.database.session import connect
 from app.middleware.http import http_error, invalid, observe
+from app.modules.auth import hasher
+from app.modules.auth import router as auth_router
 from app.modules.status import router as status_router
 from app.realtime.probe import router as probe_router
 from app.utils.log import event
@@ -21,6 +25,11 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         try:
             async with connect(settings) as app.state.resources:
+                if not worker:
+                    app.state.hash_slots = asyncio.Semaphore(2)
+                    app.state.dummy_hash = await asyncio.to_thread(
+                        hasher.hash, secrets.token_bytes(32)
+                    )
                 event(
                     "started",
                     role=role,
@@ -31,6 +40,7 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
             event("stopped", role=role)
 
     app = FastAPI(
+        redirect_slashes=False,
         title="Krikbuzz Live",
         lifespan=lifespan,
         docs_url=None,
@@ -38,8 +48,10 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
         openapi_url=None,
     )
     app.include_router(status_router)
+    app.state.origin = settings.public_origin
+    app.state.trust_gateway = settings.trust_gateway
     if not worker:
-        app.state.origin = settings.public_origin
+        app.include_router(auth_router)
         app.include_router(probe_router)
         app.add_middleware(
             CORSMiddleware,

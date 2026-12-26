@@ -13,6 +13,7 @@ def main() -> None:
         port=8001,
         ws="none",
         access_log=False,
+        proxy_headers=False,
         timeout_graceful_shutdown=8,
     )
 

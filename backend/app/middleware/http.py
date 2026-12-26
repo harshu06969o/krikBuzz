@@ -36,13 +36,40 @@ async def invalid(request: Request, exc: Exception) -> Response:
     return failure(request, 422, "INVALID_REQUEST", "Request validation failed")
 
 
+async def guard(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    origins = request.headers.getlist("origin")
+    if origins and origins != [request.app.state.origin]:
+        return failure(request, 403, "FORBIDDEN", "Origin denied")
+    if any(
+        k.lower() in {"token", "access_token", "authorization"}
+        for k in request.query_params
+    ):
+        return failure(request, 400, "BAD_REQUEST", "Use Authorization header")
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > 8192:
+            return failure(request, 413, "TOO_LARGE", "Request too large")
+        body.extend(chunk)
+    # Starlette replays the cached body to FastAPI after bounded streaming.
+    request._body = bytes(body)
+    if (
+        body
+        and request.headers.get("content-type", "").split(";")[0].strip().lower()
+        != "application/json"
+    ):
+        return failure(request, 415, "UNSUPPORTED_MEDIA_TYPE", "Expected JSON")
+    return await call_next(request)
+
+
 async def observe(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
     start = perf_counter()
     request.state.request_id = str(uuid4())
     try:
-        response = await call_next(request)
+        response = await guard(request, call_next)
     except Exception:
         response = failure(request, 500, "INTERNAL_ERROR", "Request failed")
     elapsed = round((perf_counter() - start) * 1000, 2)
@@ -52,6 +79,7 @@ async def observe(
             "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "no-referrer",
+            "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
             "X-Frame-Options": "DENY",
             "Server-Timing": f"app;dur={elapsed}",
         }
