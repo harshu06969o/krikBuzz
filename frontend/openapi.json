@@ -41,6 +41,55 @@
         }
       }
     },
+    "/api/matches/{match}/ask": {
+      "post": {
+        "summary": "Ask",
+        "operationId": "ask_api_matches__match__ask_post",
+        "parameters": [
+          {
+            "name": "match",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Question"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/matches/{match}/chat": {
       "get": {
         "summary": "History",
@@ -382,6 +431,24 @@
             }
           },
           {
+            "name": "through",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 9007199254740991,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Through"
+            }
+          },
+          {
             "name": "since",
             "in": "query",
             "required": false,
@@ -635,6 +702,63 @@
   },
   "components": {
     "schemas": {
+      "Answer": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "intent": {
+            "type": "string",
+            "title": "Intent"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope"
+          },
+          "gameId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Gameid"
+          },
+          "asOfSeq": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Asofseq"
+          },
+          "evidence": {
+            "items": {
+              "type": "integer",
+              "maximum": 9007199254740991.0,
+              "minimum": 0.0
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "refused": {
+            "type": "boolean",
+            "title": "Refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer",
+          "intent",
+          "scope",
+          "gameId",
+          "asOfSeq",
+          "evidence",
+          "mode",
+          "refused"
+        ],
+        "title": "Answer"
+      },
       "Ball": {
         "properties": {
           "type": {
@@ -735,6 +859,10 @@
           "commentaryStatus": {
             "type": "string",
             "title": "Commentarystatus"
+          },
+          "commentary": {
+            "type": "string",
+            "title": "Commentary"
           }
         },
         "additionalProperties": false,
@@ -757,7 +885,8 @@
           "wicket",
           "scoreAfter",
           "createdAt",
-          "commentaryStatus"
+          "commentaryStatus",
+          "commentary"
         ],
         "title": "Ball"
       },
@@ -1049,6 +1178,13 @@
             },
             "type": "object",
             "title": "Summaries"
+          },
+          "reports": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Summary"
+            },
+            "type": "object",
+            "title": "Reports"
           }
         },
         "additionalProperties": false,
@@ -1059,7 +1195,8 @@
           "result",
           "finishedAt",
           "scorecards",
-          "summaries"
+          "summaries",
+          "reports"
         ],
         "title": "Game"
       },
@@ -1087,6 +1224,28 @@
         },
         "type": "object",
         "title": "Health"
+      },
+      "Highlight": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "refs": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Refs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "refs"
+        ],
+        "title": "Highlight"
       },
       "Identity": {
         "properties": {
@@ -1258,6 +1417,22 @@
           "position"
         ],
         "title": "Player"
+      },
+      "Question": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 1,
+            "title": "Question"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "Question"
       },
       "Readiness": {
         "properties": {
@@ -1455,6 +1630,13 @@
             },
             "type": "array",
             "title": "Gamehistory"
+          },
+          "reports": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Summary"
+            },
+            "type": "object",
+            "title": "Reports"
           }
         },
         "additionalProperties": false,
@@ -1472,7 +1654,8 @@
           "eligiblePrediction",
           "serverTime",
           "roster",
-          "gameHistory"
+          "gameHistory",
+          "reports"
         ],
         "title": "Snapshot"
       },
@@ -1520,6 +1703,28 @@
           "bucket"
         ],
         "title": "Submission"
+      },
+      "Summary": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "highlights": {
+            "items": {
+              "$ref": "#/components/schemas/Highlight"
+            },
+            "type": "array",
+            "title": "Highlights"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body",
+          "highlights"
+        ],
+        "title": "Summary"
       },
       "User": {
         "properties": {

@@ -81,3 +81,7 @@ Next is step 07 after model access. No push or infrastructure change.
 ## Step 07
 
 Added revision 005, database/append, modules/ai/editorial, workers/editorial, main and matches hydration. Fresh isolated WSL PostgreSQL 16.2 and Redis 7, Windows Python 3.12. Ran uv run alembic upgrade head, uv run python -m app.database.seed and uv run pytest -q tests/integration/test_editorial.py --tb=short --show-capture=no. Two passed with test-only provider including stale lease, replay, outage and wicketless innings. No live credentials or quota. G2 and M6 remain partial. Next 08.
+
+## Step 08
+
+Added app/modules/ask.py, ai/intent and answers, tests/unit/test_ask, integration rollover check, scripts/ask_smoke.py and wire types. Ran uv run pytest tests/unit/test_ask.py -q --tb=short --disable-warnings. All 52 exact fixtures passed on the deterministic path, including 38 answers and 14 refusals or clarification requests. Zero false refusals or unsupported answers in this set. No live parsing evidence. Next 09.

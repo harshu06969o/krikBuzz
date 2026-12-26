@@ -13,6 +13,7 @@ from app.database.session import connect, engine_for
 from app.middleware.http import http_error, invalid, observe
 from app.modules.ai.moderation import Moderator
 from app.modules.ai.provider import Gemini
+from app.modules.ask import router as ask_router
 from app.modules.auth import hasher
 from app.modules.auth import router as auth_router
 from app.modules.chat import router as chat_router
@@ -93,6 +94,9 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
     app.state.origin = settings.public_origin
     app.state.trust_gateway = settings.trust_gateway
     if not worker:
+        app.state.parser = Gemini(settings)
+        app.state.ask_slots = asyncio.Semaphore(3)
+        app.include_router(ask_router)
         app.state.moderator = Moderator(Gemini(settings))
         app.include_router(chat_router)
         app.include_router(auth_router)

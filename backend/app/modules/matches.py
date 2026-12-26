@@ -132,7 +132,7 @@ async def batch(db: AsyncSession, match: str, since: int, head: int) -> list[Bal
     rows = await db.execute(
         text("""
         SELECT d.*,j.line FROM deliveries d JOIN commentary_jobs j USING(match_id,seq)
-        WHERE j.kind='commentary' AND d.match_id=:match 
+        WHERE j.kind='commentary' AND d.match_id=:match
           AND d.seq>:since AND d.seq<=:head
         ORDER BY d.seq LIMIT 256
     """),

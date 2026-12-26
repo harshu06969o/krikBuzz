@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches/{match}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask */
+        post: operations["ask_api_matches__match__ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/matches/{match}/chat": {
         parameters: {
             query?: never;
@@ -248,6 +265,28 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Answer */
+        Answer: {
+            /** Answer */
+            answer: string;
+            /** Intent */
+            intent: string;
+            /** Scope */
+            scope: string;
+            /**
+             * Gameid
+             * Format: uuid
+             */
+            gameId: string;
+            /** Asofseq */
+            asOfSeq: number;
+            /** Evidence */
+            evidence: number[];
+            /** Mode */
+            mode: string;
+            /** Refused */
+            refused: boolean;
+        };
         /** Ball */
         Ball: {
             /**
@@ -297,6 +336,8 @@ export interface components {
             createdAt: string;
             /** Commentarystatus */
             commentaryStatus: string;
+            /** Commentary */
+            commentary: string;
         };
         /** Balls */
         Balls: {
@@ -466,6 +507,10 @@ export interface components {
             summaries: {
                 [key: string]: string;
             };
+            /** Reports */
+            reports: {
+                [key: string]: components["schemas"]["Summary"];
+            };
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -480,6 +525,13 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** Highlight */
+        Highlight: {
+            /** Text */
+            text: string;
+            /** Refs */
+            refs: number[];
         };
         /** Identity */
         Identity: {
@@ -552,6 +604,11 @@ export interface components {
             side: number;
             /** Position */
             position: number;
+        };
+        /** Question */
+        Question: {
+            /** Question */
+            question: string;
         };
         /** Readiness */
         Readiness: {
@@ -626,6 +683,10 @@ export interface components {
             roster: components["schemas"]["Player"][];
             /** Gamehistory */
             gameHistory: components["schemas"]["Game"][];
+            /** Reports */
+            reports: {
+                [key: string]: components["schemas"]["Summary"];
+            };
         };
         /** Submission */
         Submission: {
@@ -640,6 +701,13 @@ export interface components {
             bucket: "0-5" | "6-10" | "11+";
             /** Gameid */
             gameId?: string | null;
+        };
+        /** Summary */
+        Summary: {
+            /** Body */
+            body: string;
+            /** Highlights */
+            highlights: components["schemas"]["Highlight"][];
         };
         /** User */
         User: {
@@ -728,6 +796,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Readiness"];
+                };
+            };
+        };
+    };
+    ask_api_matches__match__ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Question"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Answer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -991,6 +1094,7 @@ export interface operations {
     balls_api_matches__match__balls_get: {
         parameters: {
             query?: {
+                through?: number | null;
                 since?: string;
             };
             header?: never;

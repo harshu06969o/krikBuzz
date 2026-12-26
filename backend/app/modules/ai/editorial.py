@@ -189,8 +189,9 @@ async def compose(provider: Provider, items: list[Grammar]) -> Summary:
         "permitted phrasing from group zero. Preserve every typed placeholder. "
         "If four groups, also generate one highlight per remaining group in order. "
         "Never add any other text. Public slots "
-        +json.dumps({i:g.slots for i,g in enumerate(items)})
-        +" Options "+json.dumps([i.phrases for i in items])
+        + json.dumps({i: g.slots for i, g in enumerate(items)})
+        + " Options "
+        + json.dumps([i.phrases for i in items])
     )
     if len(items) == 1:
         reply = await provider.generate(prompt, Line)
