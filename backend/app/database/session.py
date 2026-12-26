@@ -42,6 +42,16 @@ class Resources:
     redis: Redis
     timeout: float
 
+    async def simulator_age(self) -> int | None:
+        async with self.sessions() as db:
+            age = await db.scalar(
+                text("""
+                SELECT extract(epoch FROM clock_timestamp()-last_tick_at)*1000
+                FROM matches WHERE id='demo'
+            """)
+            )
+            return max(0, int(age)) if age is not None else None
+
     async def postgres_ping(self) -> bool:
         async with self.sessions() as session:
             return bool(await session.scalar(text("SELECT 1")) == 1)

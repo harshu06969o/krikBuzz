@@ -45,13 +45,14 @@ def test_health_and_headers(settings: Settings) -> None:
 def test_readiness(
     settings: Settings, monkeypatch: pytest.MonkeyPatch, pg: bool, redis: bool
 ) -> None:
+    monkeypatch.setattr(Resources, "simulator_age", AsyncMock(return_value=100))
     monkeypatch.setattr(Resources, "probe", AsyncMock(return_value=(pg, redis)))
     with TestClient(create_app(settings)) as client:
         result = client.get("/api/ready")
         if pg and redis:
             assert result.status_code == 200
             assert result.json() == dict(
-                status="ready", postgres=True, redis=True, simulatorAgeMs=None
+                status="ready", postgres=True, redis=True, simulatorAgeMs=100
             )
         else:
             assert result.status_code == 503

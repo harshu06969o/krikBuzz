@@ -155,10 +155,520 @@
           }
         ]
       }
+    },
+    "/api/matches": {
+      "get": {
+        "summary": "Matches",
+        "operationId": "matches_api_matches_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Matches"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/{match}/games": {
+      "get": {
+        "summary": "Games",
+        "operationId": "games_api_matches__match__games_get",
+        "parameters": [
+          {
+            "name": "match",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Match"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "default": 9007199254740991,
+              "title": "Before"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/{match}": {
+      "get": {
+        "summary": "Snapshot",
+        "operationId": "snapshot_api_matches__match__get",
+        "parameters": [
+          {
+            "name": "match",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/{match}/balls": {
+      "get": {
+        "summary": "Balls",
+        "operationId": "balls_api_matches__match__balls_get",
+        "parameters": [
+          {
+            "name": "match",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Match"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,16}$",
+              "default": "0",
+              "title": "Since"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balls"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/{match}/simulate": {
+      "post": {
+        "summary": "Simulate",
+        "operationId": "simulate_api_matches__match__simulate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "match",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ball"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Ball": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "ball",
+            "title": "Type",
+            "default": "ball"
+          },
+          "seq": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seq"
+          },
+          "matchId": {
+            "type": "string",
+            "title": "Matchid"
+          },
+          "gameId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Gameid"
+          },
+          "innings": {
+            "type": "integer",
+            "title": "Innings"
+          },
+          "over": {
+            "type": "integer",
+            "title": "Over"
+          },
+          "legalBallNumber": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legalballnumber"
+          },
+          "legal": {
+            "type": "boolean",
+            "title": "Legal"
+          },
+          "striker": {
+            "type": "string",
+            "title": "Striker"
+          },
+          "nonStriker": {
+            "type": "string",
+            "title": "Nonstriker"
+          },
+          "bowler": {
+            "type": "string",
+            "title": "Bowler"
+          },
+          "batRuns": {
+            "type": "integer",
+            "title": "Batruns"
+          },
+          "extras": {
+            "type": "integer",
+            "title": "Extras"
+          },
+          "extraType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "wide",
+                  "noBall"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extratype"
+          },
+          "runs": {
+            "type": "integer",
+            "title": "Runs"
+          },
+          "wicket": {
+            "type": "boolean",
+            "title": "Wicket"
+          },
+          "scoreAfter": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "commentaryStatus": {
+            "type": "string",
+            "title": "Commentarystatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seq",
+          "matchId",
+          "gameId",
+          "innings",
+          "over",
+          "legalBallNumber",
+          "legal",
+          "striker",
+          "nonStriker",
+          "bowler",
+          "batRuns",
+          "extras",
+          "extraType",
+          "runs",
+          "wicket",
+          "scoreAfter",
+          "createdAt",
+          "commentaryStatus"
+        ],
+        "title": "Ball"
+      },
+      "Balls": {
+        "properties": {
+          "balls": {
+            "items": {
+              "$ref": "#/components/schemas/Ball"
+            },
+            "type": "array",
+            "title": "Balls"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "balls"
+        ],
+        "title": "Balls"
+      },
+      "Batter": {
+        "properties": {
+          "runs": {
+            "type": "integer",
+            "title": "Runs",
+            "default": 0
+          },
+          "balls": {
+            "type": "integer",
+            "title": "Balls",
+            "default": 0
+          },
+          "fours": {
+            "type": "integer",
+            "title": "Fours",
+            "default": 0
+          },
+          "sixes": {
+            "type": "integer",
+            "title": "Sixes",
+            "default": 0
+          },
+          "bowledBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bowledby"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Batter"
+      },
+      "Bowler": {
+        "properties": {
+          "runs": {
+            "type": "integer",
+            "title": "Runs",
+            "default": 0
+          },
+          "legalBalls": {
+            "type": "integer",
+            "title": "Legalballs",
+            "default": 0
+          },
+          "wickets": {
+            "type": "integer",
+            "title": "Wickets",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Bowler"
+      },
+      "Card": {
+        "properties": {
+          "innings": {
+            "type": "integer",
+            "title": "Innings"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "batting": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Batter"
+            },
+            "type": "object",
+            "title": "Batting"
+          },
+          "bowling": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Bowler"
+            },
+            "type": "object",
+            "title": "Bowling"
+          },
+          "striker": {
+            "type": "string",
+            "title": "Striker"
+          },
+          "nonStriker": {
+            "type": "string",
+            "title": "Nonstriker"
+          },
+          "bowler": {
+            "type": "string",
+            "title": "Bowler"
+          },
+          "runs": {
+            "type": "integer",
+            "title": "Runs",
+            "default": 0
+          },
+          "legalBalls": {
+            "type": "integer",
+            "title": "Legalballs",
+            "default": 0
+          },
+          "wides": {
+            "type": "integer",
+            "title": "Wides",
+            "default": 0
+          },
+          "noBalls": {
+            "type": "integer",
+            "title": "Noballs",
+            "default": 0
+          },
+          "wickets": {
+            "type": "integer",
+            "title": "Wickets",
+            "default": 0
+          },
+          "falls": {
+            "items": {
+              "$ref": "#/components/schemas/Fall"
+            },
+            "type": "array",
+            "title": "Falls",
+            "default": []
+          },
+          "freeHit": {
+            "type": "boolean",
+            "title": "Freehit",
+            "default": false
+          },
+          "illegalStreak": {
+            "type": "integer",
+            "title": "Illegalstreak",
+            "default": 0
+          },
+          "overStarted": {
+            "type": "boolean",
+            "title": "Overstarted",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "innings",
+          "target",
+          "batting",
+          "bowling",
+          "striker",
+          "nonStriker",
+          "bowler"
+        ],
+        "title": "Card"
+      },
       "Credentials": {
         "properties": {
           "email": {
@@ -180,6 +690,84 @@
           "password"
         ],
         "title": "Credentials"
+      },
+      "Fall": {
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "title": "Playerid"
+          },
+          "runs": {
+            "type": "integer",
+            "title": "Runs"
+          },
+          "legalBalls": {
+            "type": "integer",
+            "title": "Legalballs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "playerId",
+          "runs",
+          "legalBalls"
+        ],
+        "title": "Fall"
+      },
+      "Game": {
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Gameid"
+          },
+          "firstSeq": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Firstseq"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "tie",
+              "chased",
+              "defended"
+            ],
+            "title": "Result"
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Finishedat"
+          },
+          "scorecards": {
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            },
+            "type": "array",
+            "title": "Scorecards"
+          },
+          "summaries": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Summaries"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "gameId",
+          "firstSeq",
+          "result",
+          "finishedAt",
+          "scorecards",
+          "summaries"
+        ],
+        "title": "Game"
       },
       "HTTPValidationError": {
         "properties": {
@@ -206,6 +794,23 @@
         "type": "object",
         "title": "Health"
       },
+      "History": {
+        "properties": {
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/Game"
+            },
+            "type": "array",
+            "title": "Games"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "games"
+        ],
+        "title": "History"
+      },
       "Identity": {
         "properties": {
           "token": {
@@ -222,6 +827,111 @@
           "user"
         ],
         "title": "Identity"
+      },
+      "Match": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "gameId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Gameid"
+          },
+          "lastSeq": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Lastseq"
+          },
+          "teams": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Teams"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "gameId",
+          "lastSeq",
+          "teams"
+        ],
+        "title": "Match"
+      },
+      "Matches": {
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/Match"
+            },
+            "type": "array",
+            "title": "Matches"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "matches"
+        ],
+        "title": "Matches"
+      },
+      "Pick": {
+        "properties": {
+          "innings": {
+            "type": "integer",
+            "title": "Innings"
+          },
+          "over": {
+            "type": "integer",
+            "title": "Over"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "innings",
+          "over"
+        ],
+        "title": "Pick"
+      },
+      "Player": {
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "title": "Playerid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "team": {
+            "type": "string",
+            "title": "Team"
+          },
+          "side": {
+            "type": "integer",
+            "title": "Side"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "playerId",
+          "name",
+          "team",
+          "side",
+          "position"
+        ],
+        "title": "Player"
       },
       "Readiness": {
         "properties": {
@@ -240,7 +950,14 @@
             "title": "Redis"
           },
           "simulatorAgeMs": {
-            "type": "null",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Simulatoragems"
           }
         },
@@ -250,6 +967,59 @@
           "redis"
         ],
         "title": "Readiness"
+      },
+      "Score": {
+        "properties": {
+          "runs": {
+            "type": "integer",
+            "title": "Runs"
+          },
+          "wickets": {
+            "type": "integer",
+            "title": "Wickets"
+          },
+          "legalBalls": {
+            "type": "integer",
+            "title": "Legalballs"
+          },
+          "overs": {
+            "type": "string",
+            "title": "Overs"
+          },
+          "runRate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runrate"
+          },
+          "requiredRate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requiredrate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "runs",
+          "wickets",
+          "legalBalls",
+          "overs",
+          "runRate",
+          "requiredRate"
+        ],
+        "title": "Score"
       },
       "Signup": {
         "properties": {
@@ -278,6 +1048,107 @@
           "name"
         ],
         "title": "Signup"
+      },
+      "Snapshot": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "gameId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Gameid"
+          },
+          "lastSeq": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Lastseq"
+          },
+          "innings": {
+            "type": "integer",
+            "title": "Innings"
+          },
+          "score": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "scorecard": {
+            "$ref": "#/components/schemas/Card"
+          },
+          "completedInnings": {
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            },
+            "type": "array",
+            "title": "Completedinnings"
+          },
+          "recentBalls": {
+            "items": {
+              "$ref": "#/components/schemas/Ball"
+            },
+            "type": "array",
+            "title": "Recentballs"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "eligiblePrediction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pick"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Servertime"
+          },
+          "roster": {
+            "items": {
+              "$ref": "#/components/schemas/Player"
+            },
+            "type": "array",
+            "title": "Roster"
+          },
+          "gameHistory": {
+            "items": {
+              "$ref": "#/components/schemas/Game"
+            },
+            "type": "array",
+            "title": "Gamehistory"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "gameId",
+          "lastSeq",
+          "innings",
+          "score",
+          "scorecard",
+          "completedInnings",
+          "recentBalls",
+          "target",
+          "eligiblePrediction",
+          "serverTime",
+          "roster",
+          "gameHistory"
+        ],
+        "title": "Snapshot"
       },
       "User": {
         "properties": {

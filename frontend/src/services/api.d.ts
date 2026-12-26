@@ -106,10 +106,259 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Matches */
+        get: operations["matches_api_matches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{match}/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Games */
+        get: operations["games_api_matches__match__games_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{match}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Snapshot */
+        get: operations["snapshot_api_matches__match__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{match}/balls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Balls */
+        get: operations["balls_api_matches__match__balls_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{match}/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simulate */
+        post: operations["simulate_api_matches__match__simulate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Ball */
+        Ball: {
+            /**
+             * Type
+             * @default ball
+             * @constant
+             */
+            type: "ball";
+            /** Seq */
+            seq: number;
+            /** Matchid */
+            matchId: string;
+            /**
+             * Gameid
+             * Format: uuid
+             */
+            gameId: string;
+            /** Innings */
+            innings: number;
+            /** Over */
+            over: number;
+            /** Legalballnumber */
+            legalBallNumber: number | null;
+            /** Legal */
+            legal: boolean;
+            /** Striker */
+            striker: string;
+            /** Nonstriker */
+            nonStriker: string;
+            /** Bowler */
+            bowler: string;
+            /** Batruns */
+            batRuns: number;
+            /** Extras */
+            extras: number;
+            /** Extratype */
+            extraType: ("wide" | "noBall") | null;
+            /** Runs */
+            runs: number;
+            /** Wicket */
+            wicket: boolean;
+            scoreAfter: components["schemas"]["Score"];
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Commentarystatus */
+            commentaryStatus: string;
+        };
+        /** Balls */
+        Balls: {
+            /** Balls */
+            balls: components["schemas"]["Ball"][];
+        };
+        /** Batter */
+        Batter: {
+            /**
+             * Runs
+             * @default 0
+             */
+            runs: number;
+            /**
+             * Balls
+             * @default 0
+             */
+            balls: number;
+            /**
+             * Fours
+             * @default 0
+             */
+            fours: number;
+            /**
+             * Sixes
+             * @default 0
+             */
+            sixes: number;
+            /** Bowledby */
+            bowledBy?: string | null;
+        };
+        /** Bowler */
+        Bowler: {
+            /**
+             * Runs
+             * @default 0
+             */
+            runs: number;
+            /**
+             * Legalballs
+             * @default 0
+             */
+            legalBalls: number;
+            /**
+             * Wickets
+             * @default 0
+             */
+            wickets: number;
+        };
+        /** Card */
+        Card: {
+            /** Innings */
+            innings: number;
+            /** Target */
+            target: number | null;
+            /** Batting */
+            batting: {
+                [key: string]: components["schemas"]["Batter"];
+            };
+            /** Bowling */
+            bowling: {
+                [key: string]: components["schemas"]["Bowler"];
+            };
+            /** Striker */
+            striker: string;
+            /** Nonstriker */
+            nonStriker: string;
+            /** Bowler */
+            bowler: string;
+            /**
+             * Runs
+             * @default 0
+             */
+            runs: number;
+            /**
+             * Legalballs
+             * @default 0
+             */
+            legalBalls: number;
+            /**
+             * Wides
+             * @default 0
+             */
+            wides: number;
+            /**
+             * Noballs
+             * @default 0
+             */
+            noBalls: number;
+            /**
+             * Wickets
+             * @default 0
+             */
+            wickets: number;
+            /**
+             * Falls
+             * @default []
+             */
+            falls: components["schemas"]["Fall"][];
+            /**
+             * Freehit
+             * @default false
+             */
+            freeHit: boolean;
+            /**
+             * Illegalstreak
+             * @default 0
+             */
+            illegalStreak: number;
+            /**
+             * Overstarted
+             * @default false
+             */
+            overStarted: boolean;
+        };
         /** Credentials */
         Credentials: {
             /** Email */
@@ -119,6 +368,41 @@ export interface components {
              * Format: password
              */
             password: string;
+        };
+        /** Fall */
+        Fall: {
+            /** Playerid */
+            playerId: string;
+            /** Runs */
+            runs: number;
+            /** Legalballs */
+            legalBalls: number;
+        };
+        /** Game */
+        Game: {
+            /**
+             * Gameid
+             * Format: uuid
+             */
+            gameId: string;
+            /** Firstseq */
+            firstSeq: number;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "tie" | "chased" | "defended";
+            /**
+             * Finishedat
+             * Format: date-time
+             */
+            finishedAt: string;
+            /** Scorecards */
+            scorecards: components["schemas"]["Card"][];
+            /** Summaries */
+            summaries: {
+                [key: string]: string;
+            };
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -134,11 +418,55 @@ export interface components {
              */
             status: "ok";
         };
+        /** History */
+        History: {
+            /** Games */
+            games: components["schemas"]["Game"][];
+        };
         /** Identity */
         Identity: {
             /** Token */
             token: string;
             user: components["schemas"]["User"];
+        };
+        /** Match */
+        Match: {
+            /** Id */
+            id: string;
+            /**
+             * Gameid
+             * Format: uuid
+             */
+            gameId: string;
+            /** Lastseq */
+            lastSeq: number;
+            /** Teams */
+            teams: string[];
+        };
+        /** Matches */
+        Matches: {
+            /** Matches */
+            matches: components["schemas"]["Match"][];
+        };
+        /** Pick */
+        Pick: {
+            /** Innings */
+            innings: number;
+            /** Over */
+            over: number;
+        };
+        /** Player */
+        Player: {
+            /** Playerid */
+            playerId: string;
+            /** Name */
+            name: string;
+            /** Team */
+            team: string;
+            /** Side */
+            side: number;
+            /** Position */
+            position: number;
         };
         /** Readiness */
         Readiness: {
@@ -153,7 +481,22 @@ export interface components {
             /** Redis */
             redis: boolean;
             /** Simulatoragems */
-            simulatorAgeMs?: null;
+            simulatorAgeMs?: number | null;
+        };
+        /** Score */
+        Score: {
+            /** Runs */
+            runs: number;
+            /** Wickets */
+            wickets: number;
+            /** Legalballs */
+            legalBalls: number;
+            /** Overs */
+            overs: string;
+            /** Runrate */
+            runRate: number | null;
+            /** Requiredrate */
+            requiredRate: number | null;
         };
         /** Signup */
         Signup: {
@@ -166,6 +509,38 @@ export interface components {
             password: string;
             /** Name */
             name: string;
+        };
+        /** Snapshot */
+        Snapshot: {
+            /** Id */
+            id: string;
+            /**
+             * Gameid
+             * Format: uuid
+             */
+            gameId: string;
+            /** Lastseq */
+            lastSeq: number;
+            /** Innings */
+            innings: number;
+            score: components["schemas"]["Score"];
+            scorecard: components["schemas"]["Card"];
+            /** Completedinnings */
+            completedInnings: components["schemas"]["Card"][];
+            /** Recentballs */
+            recentBalls: components["schemas"]["Ball"][];
+            /** Target */
+            target: number | null;
+            eligiblePrediction: components["schemas"]["Pick"] | null;
+            /**
+             * Servertime
+             * Format: date-time
+             */
+            serverTime: string;
+            /** Roster */
+            roster: components["schemas"]["Player"][];
+            /** Gamehistory */
+            gameHistory: components["schemas"]["Game"][];
         };
         /** User */
         User: {
@@ -347,6 +722,154 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    matches_api_matches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Matches"];
+                };
+            };
+        };
+    };
+    games_api_matches__match__games_get: {
+        parameters: {
+            query?: {
+                before?: number;
+            };
+            header?: never;
+            path: {
+                match: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["History"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    snapshot_api_matches__match__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Snapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    balls_api_matches__match__balls_get: {
+        parameters: {
+            query?: {
+                since?: string;
+            };
+            header?: never;
+            path: {
+                match: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Balls"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    simulate_api_matches__match__simulate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ball"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

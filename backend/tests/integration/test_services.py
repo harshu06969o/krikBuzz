@@ -2,6 +2,8 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
 from app.config.settings import load_settings
+from app.database.append import append
+from app.database.seed import seed
 from app.database.session import Resources
 from app.main import create_app
 
@@ -17,6 +19,9 @@ async def test_real_services() -> None:
             assert await session.scalar(
                 text("SELECT to_regclass('alembic_version') IS NOT NULL")
             )
+        async with resources.sessions.begin() as db:
+            await seed(db)
+        await append(resources.sessions, "demo", scheduled=True)
         async with AsyncClient(
             transport=ASGITransport(app=app), base_url="http://test"
         ) as client:

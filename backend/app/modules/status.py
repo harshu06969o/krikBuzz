@@ -1,3 +1,4 @@
+import asyncio
 from typing import Literal
 
 from fastapi import APIRouter, Request, Response
@@ -17,7 +18,7 @@ class Readiness(BaseModel):
     status: Literal["ready"] = "ready"
     postgres: bool
     redis: bool
-    simulatorAgeMs: None = None
+    simulatorAgeMs: int | None = None
 
 
 @router.get("/health")
@@ -29,7 +30,14 @@ async def health() -> Health:
 async def ready(request: Request) -> Readiness | Response:
     resources: Resources = request.app.state.resources
     postgres, redis = await resources.probe()
-    if not postgres or not redis:
+    age = None
+    if postgres:
+        try:
+            async with asyncio.timeout(resources.timeout):
+                age = await resources.simulator_age()
+        except Exception:
+            postgres = False
+    if not postgres or not redis or age is None or age > 7500:
         response = failure(request, 503, "NOT_READY", "Dependencies unavailable")
         response.headers.update(
             {
@@ -38,4 +46,4 @@ async def ready(request: Request) -> Readiness | Response:
             }
         )
         return response
-    return Readiness(postgres=postgres, redis=redis)
+    return Readiness(postgres=postgres, redis=redis, simulatorAgeMs=age)

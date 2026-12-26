@@ -6,7 +6,7 @@ const readiness: z.ZodType<components['schemas']['Readiness']> = z.object({
   status: z.literal('ready'),
   postgres: z.literal(true),
   redis: z.literal(true),
-  simulatorAgeMs: z.null(),
+  simulatorAgeMs: z.number().int().nonnegative().nullable(),
 });
 
 export class ApiError extends Error {

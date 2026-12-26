@@ -45,3 +45,7 @@ For the gateway suite with Compose running, use `npx playwright install chromium
 For native development use separate local services, APP_ENV=development and PUBLIC_ORIGIN=http://127.0.0.1:5173. Migrate and seed as above. In separate backend terminals run `uv run uvicorn app.main:api --factory --no-access-log --no-proxy-headers` and `uv run python -m app.workers`. Run `npm run dev` in frontend. Keep TRUST_GATEWAY false for direct access. Compose enables it only on a private backend behind Caddy, which overwrites X-Real-IP. Uvicorn ignores forwarded headers.
 
 With separately authorized provider access only, configure GEMINI_MODEL and GEMINI_API_KEY privately and run `uv run python -m app.modules.ai.preflight` in backend. Keep secrets out of frontend, logs and Git. See [capacity assumptions](backend/docs/decisions.md).
+
+## Scoring
+
+Two five-over innings, eleven per side. Only legal balls count toward 30. Bowled scores zero. Wides and no-balls add one, no-balls count as faced and grant a free hit through illegals. Odd bat runs and completed overs swap ends. Five bowlers rotate. Ten wickets, 30 legal balls or reaching the target end an innings. Ties stand and a fresh game starts immediately. A null run rate means no legal balls yet.

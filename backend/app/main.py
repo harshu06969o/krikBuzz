@@ -13,9 +13,11 @@ from app.database.session import connect
 from app.middleware.http import http_error, invalid, observe
 from app.modules.auth import hasher
 from app.modules.auth import router as auth_router
+from app.modules.matches import router as match_router
 from app.modules.status import router as status_router
 from app.realtime.probe import router as probe_router
 from app.utils.log import event
+from app.workers.simulator import supervise
 
 
 def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
@@ -35,7 +37,17 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
                     role=role,
                     ai="configured" if settings.ai_configured else "unavailable",
                 )
-                yield
+                if worker:
+                    async with asyncio.TaskGroup() as group:
+                        task = group.create_task(
+                            supervise(app.state.resources.sessions)
+                        )
+                        try:
+                            yield
+                        finally:
+                            task.cancel()
+                else:
+                    yield
         finally:
             event("stopped", role=role)
 
@@ -52,6 +64,7 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
     app.state.trust_gateway = settings.trust_gateway
     if not worker:
         app.include_router(auth_router)
+        app.include_router(match_router)
         app.include_router(probe_router)
         app.add_middleware(
             CORSMiddleware,

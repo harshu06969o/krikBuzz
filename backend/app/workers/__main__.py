@@ -1,4 +1,4 @@
-"""Independent process. Only internal probes run until job handlers are added."""
+"""Independent process. Run the simulator alongside private probes."""
 
 import uvicorn
 
