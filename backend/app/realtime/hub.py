@@ -64,6 +64,7 @@ class Channel:
     fans: set[Queue] = field(default_factory=set)
     init: asyncio.Lock = field(default_factory=asyncio.Lock)
     signal: asyncio.Event = field(default_factory=asyncio.Event)
+    lag: int = 0
     seq: int = 0
     aux: int = 0
     task: asyncio.Task[None] | None = None
@@ -82,6 +83,7 @@ class Channel:
             if not high:
                 return
             head, aux = high
+            self.lag = head - self.seq
             if self.seq < head:
                 for b in await batch(db, self.match, self.seq, head):
                     self.publish((b.seq, b.model_dump_json(by_alias=True)))
@@ -209,7 +211,7 @@ async def stream(ws: WebSocket) -> None:
         pos = head if since is None else int(since)
         if pos > head:
             return await deny(ws, 409, "FUTURE_CURSOR", lastSeq=head)
-        await ws.accept()
+        await ws.accept(headers=[(b"x-node-id", ws.app.state.node.encode())])
         writer = asyncio.create_task(write(ws, channel, q, pos, head))
         reader = asyncio.create_task(ws.receive())
         try:

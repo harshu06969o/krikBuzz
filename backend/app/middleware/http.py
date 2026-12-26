@@ -77,6 +77,7 @@ async def observe(
         {
             "X-Request-Id": request.state.request_id,
             "Cache-Control": "no-store",
+            "X-Node-Id": request.app.state.node,
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "no-referrer",
             "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",

@@ -7,7 +7,13 @@
     }
     @server path /api /api/* /ws /ws/*
     handle @server {
-        reverse_proxy backend:8000 {
+        reverse_proxy {$UPSTREAMS:backend:8000 backend2:8000} {
+            lb_policy round_robin
+            lb_try_duration 2s
+            fail_duration 5s
+            health_uri /api/ready
+            health_interval 5s
+            stream_close_delay 20s
             header_up X-Real-IP {remote_host}
         }
     }

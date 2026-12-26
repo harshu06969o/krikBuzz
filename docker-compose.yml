@@ -8,7 +8,7 @@ x-python: &python
   image: krikbuzz-python:local
   pull_policy: never
   env_file: backend/.env
-  environment:
+  environment: &appenv
     TRUST_GATEWAY: "true"
     POSTGRES_HOST: postgres
     REDIS_HOST: redis
@@ -67,9 +67,14 @@ services:
     restart: "no"
   backend:
     <<: *running
-    healthcheck:
+    environment: {<<: *appenv, NODE_ID: api-a}
+    healthcheck: &apihealth
       <<: *check
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/ready',timeout=3)"]
+  backend2:
+    <<: *running
+    environment: {<<: *appenv, NODE_ID: api-b}
+    healthcheck: *apihealth
   worker:
     <<: *running
     command: ["python", "-m", "app.workers"]
@@ -81,6 +86,8 @@ services:
     restart: unless-stopped
     depends_on:
       backend:
+        condition: service_healthy
+      backend2:
         condition: service_healthy
     networks: [outbound]
     environment:

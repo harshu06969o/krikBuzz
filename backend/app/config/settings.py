@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     redis_url: SecretStr | None = None
     trust_gateway: bool = False
+    node_id: str = Field("local", pattern=r"^[A-Za-z0-9_-]{1,32}$")
     pool_size: int = Field(5, ge=1, le=50)
     dependency_timeout: float = Field(2, ge=0.1, le=10)
     gemini_api_key: SecretStr | None = None

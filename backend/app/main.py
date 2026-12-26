@@ -20,6 +20,7 @@ from app.modules.chat import router as chat_router
 from app.modules.matches import router as match_router
 from app.modules.predictions import router as picks_router
 from app.modules.status import router as status_router
+from app.realtime import relay
 from app.realtime.hub import Hub, listen
 from app.realtime.hub import router as stream_router
 from app.realtime.probe import router as probe_router
@@ -49,7 +50,10 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
                 if worker:
                     async with asyncio.TaskGroup() as group:
                         pool = app.state.resources.sessions
-                        writers = [group.create_task(editorial.metrics(pool))]
+                        writers = [
+                            group.create_task(editorial.metrics(pool)),
+                            group.create_task(relay.publish(pool, settings)),
+                        ]
                         if settings.ai_configured:
                             writers.extend(
                                 group.create_task(
@@ -71,12 +75,20 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
                 else:
                     hub = app.state.hub = Hub(app.state.resources.sessions)
                     engine = engine_for(settings)
-                    listener = asyncio.create_task(listen(engine, hub.wake))
+                    listeners = [
+                        asyncio.create_task(job)
+                        for job in (
+                            listen(engine, hub.wake),
+                            relay.subscribe(hub, settings),
+                            relay.monitor(hub, settings.node_id),
+                        )
+                    ]
                     try:
                         yield
                     finally:
-                        listener.cancel()
-                        await asyncio.gather(listener, return_exceptions=True)
+                        for listener in listeners:
+                            listener.cancel()
+                        await asyncio.gather(*listeners, return_exceptions=True)
                         await hub.close()
                         await engine.dispose()
         finally:
@@ -91,6 +103,7 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
         openapi_url=None,
     )
     app.include_router(status_router)
+    app.state.node = settings.node_id
     app.state.origin = settings.public_origin
     app.state.trust_gateway = settings.trust_gateway
     if not worker:

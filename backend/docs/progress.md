@@ -89,3 +89,7 @@ Added app/modules/ask.py, ai/intent and answers, tests/unit/test_ask, integratio
 ## Steps 09–10
 
 Updated frontend/src/App.tsx, features/{connection,match,fans}, styles, assets/ground.svg, index, scripts/screens.mjs and tests/journeys.spec.ts. Live uses one tab socket and contiguous catch-up before applying each scorecard. Sign in again after reload. Node 24 Windows, Caddy loopback 13010, real Python API, worker, PostgreSQL and Redis. npm.cmd run build, node scripts/screens.mjs and playwright test journeys --workers=1 passed after fixing an ambiguous locator, premature focus and 200% text overflow at 320. Two contexts checked signup, picks, ranks, Ask, reconnect and logout. Chat showed the unavailable path with no credentials. Screens in screens/. Ran uv run pytest -qs tests/integration/test_cadence.py tests/integration/test_question.py --tb=short --disable-warnings --show-capture=no. Both passed including rollover while answering. Next 11.
+
+## Step 11
+
+Added realtime/relay.py, node metrics and IDs, worker publishing, Compose second API and Caddy round robin. Standalone docker-compose --env-file backend/.env config -q, uv run ruff check app, uv run mypy app passed. Windows Caddy 2.11.9 at 127.0.0.1:13010 proxied two independent Uvicorn processes on 13011/13012 with shared isolated services. With A stopped, gateway returned HTTP 200 from B. After A restarted readiness alternated A/B. Worker restarted against the same match. No external host authorized. Next 12.
