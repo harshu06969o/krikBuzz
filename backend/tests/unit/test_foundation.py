@@ -1,3 +1,4 @@
+import json
 from unittest.mock import AsyncMock
 from uuid import UUID
 
@@ -7,6 +8,7 @@ from pydantic import ValidationError
 
 from app.config.settings import Settings
 from app.database.session import Resources
+from app.free import combined
 from app.main import create_app
 from app.modules.ai.preflight import main
 
@@ -115,6 +117,20 @@ def test_worker_lifecycle(
         assert worker.get("/openapi.json").status_code == 404
     output = capsys.readouterr().out
     assert '"started"' in output and '"stopped"' in output and '"worker"' in output
+
+
+def test_free_lifecycle(settings: Settings, capsys: pytest.CaptureFixture[str]) -> None:
+    with TestClient(combined(settings)) as client:
+        assert client.get("/api/health").json() == {"status": "ok"}
+        with client.websocket_connect("/ws/health") as ws:
+            assert ws.receive_json() == {"status": "ok"}
+    events = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [(e["role"], e["event"]) for e in events if "role" in e] == [
+        ("worker", "started"),
+        ("api", "started"),
+        ("api", "stopped"),
+        ("worker", "stopped"),
+    ]
 
 
 def test_socket(settings: Settings) -> None:

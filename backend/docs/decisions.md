@@ -1,5 +1,9 @@
 # Decision log
 
+## 2026-12-27 · Free hosting clarification
+
+The user confirmed Render Free. The optional app.free command runs migrations and idempotent seed before serving, then nests the existing worker and API lifespans. The shared process saves a paid worker but cannot advance the match during sleep. Compose and paid services keep their existing defaults.
+
 ## 2026-12-21 · Step 01 foundation
 
 Follow the original [Krikbuzz.md](../../Krikbuzz.md) through step 01. Use npm workspaces, [Node 26 LTS](https://nodejs.org/en/about/previous-releases), strict TypeScript, React, Vite, TanStack Query, Express, ws, Zod, pg, the Redis client and the official Gemini SDK. Use built-in Node facilities for environment loading, request IDs, JSON logging and command orchestration. Keep socket stream state and cricket domain logic for their named steps. Use one image with the built SPA and separate commands for API, worker and migration. A separate Python edition arrived during this step. Its opening instruction says to finish this prompt and reconcile at step 02.

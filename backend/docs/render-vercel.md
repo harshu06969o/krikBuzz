@@ -1,5 +1,26 @@
 # Render and Vercel production setup
 
+## Free demo with one Web Service
+
+For Render Free use this section alone. Push the commit containing `backend/app/free.py`. Use one **Free Web Service** with Docker, root `backend`, Dockerfile `./Dockerfile`, context `.`, health path `/api/health`, and **Docker Command** `python -m app.free`. Skip pre-deploy and do not create a Background Worker. Each cold start upgrades the schema, seeds missing demo data and starts both roles in one process. Use one instance only.
+
+Set these variables on the Web Service, substituting the actual Vercel production domain and authenticated internal URLs for same-region Render Postgres and Key Value. Both passwords must have at least 16 characters.
+
+```dotenv
+APP_ENV=production
+PUBLIC_ORIGIN=https://YOUR-PROJECT.vercel.app
+DATABASE_URL=<internal Postgres URL>
+REDIS_URL=<authenticated internal Key Value URL>
+PORT=8000
+TRUST_GATEWAY=false
+```
+
+Leave Gemini disabled for a no-spend demo. AI commentary and moderation will be unavailable. On Vercel use Vite, root `frontend`, Node 24, `npm ci`, `npm run build`, output `dist`. Set Production `VITE_API_BASE=https://YOUR-API.onrender.com/api` and redeploy. Verify Render `/api/ready` and increasing `lastSeq` at `/api/matches/demo`. See step 5 below for additional checks.
+
+[Render Free limits](https://render.com/docs/free) include sleep after 15 minutes without inbound traffic, temporary Postgres (30 days) and loss of Key Value data on restart. The simulator pauses during sleep. Allow time for a cold start and retry. Export important data before expiry.
+
+## Paid alternative with separate API and worker
+
 Use this path instead of the Compose release scripts. It assumes one always-on paid Render web service with a pre-deploy command, one paid background worker, managed Postgres and authenticated Key Value in the same region. Confirm cost, retention and backups before creating services. This is a single API deployment. The two-replica measurements in the README apply to the local Caddy stack.
 
 ## 1. Reserve your domains
