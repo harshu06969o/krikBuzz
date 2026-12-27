@@ -15,7 +15,16 @@ it('preserves local relative paths and live updates', () => {
   expect(api.socket(0).protocol).toBe('ws:');
 });
 
-it.each(['http://example.org/api', 'https://example.org', 'https://example.org/api/'])(
+it.each(['https://example.org', 'https://example.org/', ' https://example.org/api/\n'])(
+  'normalizes the Vercel backend URL %s',
+  (base) => {
+    const api = endpoints(base);
+    expect(api.http('/api/ready')).toBe('https://example.org/api/ready');
+    expect(api.socket(12).href).toBe('wss://example.org/ws?matchId=demo&since=12');
+  },
+);
+
+it.each(['http://example.org/api', 'https://example.org/other', 'https://example.org/api/api', ''])(
   'rejects a misconfigured hosted API %s',
   (base) => expect(() => endpoints(base)).toThrow(),
 );

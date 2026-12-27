@@ -2,6 +2,8 @@
 
 ## Free demo with one Web Service
 
+If an older build shows a blank blue screen, set Production `VITE_API_BASE` to the Render HTTPS URL ending in `/api` and redeploy Vercel. The updated client also accepts the bare HTTPS origin or a trailing slash. Close old tabs and reload to activate the updated service worker.
+
 For Render Free use this section alone. Push the commit containing `backend/app/free.py`. Use one **Free Web Service** with Docker, root `backend`, Dockerfile `./Dockerfile`, context `.`, health path `/api/health`, and **Docker Command** `python -m app.free`. Skip pre-deploy and do not create a Background Worker. Each cold start upgrades the schema, seeds missing demo data and starts both roles in one process. Use one instance only.
 
 Set these variables on the Web Service, substituting the actual Vercel production domain and authenticated internal URLs for same-region Render Postgres and Key Value. Both passwords must have at least 16 characters.
