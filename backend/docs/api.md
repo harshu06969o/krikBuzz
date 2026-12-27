@@ -4,6 +4,8 @@ Start the stack per [README](../../README.md). Use curl.exe in Windows PowerShel
 
 ## Liveness
 
+For [Render and Vercel](render-vercel.md), replace the local HTTP host in these examples with the Render HTTPS origin. Use the Render host for WSS and the Vercel production origin for the browser Origin header. Paths and payloads are unchanged.
+
 ```sh
 curl -i http://127.0.0.1:3000/api/health
 ```

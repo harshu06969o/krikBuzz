@@ -1,4 +1,5 @@
 import { save } from './offline';
+import { api } from '../../services/endpoints';
 import { create } from 'zustand';
 import type { components } from '../../services/api';
 export type Types = components['schemas'];
@@ -17,7 +18,7 @@ export class ApiFailure extends Error {
   }
 }
 export async function request<T>(path: string, token = '', body?: unknown): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(api.http(path), {
     cache: 'no-store',
     signal: AbortSignal.timeout(8000),
     headers: {
@@ -120,9 +121,7 @@ export function connect() {
   }
   function open(head: number) {
     if (ended || ws || !navigator.onLine) return;
-    const url = new URL('/ws?matchId=demo&since=' + head, location.href);
-    url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const socket = (ws = new WebSocket(url));
+    const socket = (ws = new WebSocket(api.socket(head)));
     socket.onopen = () => {
       if (ended || socket !== ws) return;
       lastFrame = Date.now();

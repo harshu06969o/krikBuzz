@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { components } from './api';
+import { api } from './endpoints';
 
-const base = z.literal('/api').parse(import.meta.env.VITE_API_BASE ?? '/api');
 const readiness: z.ZodType<components['schemas']['Readiness']> = z.object({
   status: z.literal('ready'),
   postgres: z.literal(true),
@@ -19,7 +19,7 @@ export class ApiError extends Error {
 }
 
 async function get<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal): Promise<T> {
-  const response = await fetch(base + path, {
+  const response = await fetch(api.http('/api' + path), {
     cache: 'no-store',
     signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
   });

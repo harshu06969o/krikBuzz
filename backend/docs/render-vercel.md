@@ -1,0 +1,63 @@
+# Render and Vercel production setup
+
+Use this path instead of the Compose release scripts. It assumes one always-on paid Render web service with a pre-deploy command, one paid background worker, managed Postgres and authenticated Key Value in the same region. Confirm cost, retention and backups before creating services. This is a single API deployment. The two-replica measurements in the README apply to the local Caddy stack.
+
+## 1. Reserve your domains
+
+Push the reviewed commit to the connected branch. Import the repo in Vercel with root `frontend`, framework Vite, Node 24, install `npm ci`, build `npm run build`, output `dist`. Copy the stable Production domain. The initial build cannot connect until step 4. Use the same domain when opening the app. Preview domains are deliberately excluded.
+
+## 2. Set shared Render variables
+
+Create a shared environment group and attach it to both services. Replace the examples with actual values. No surrounding quotes, blank placeholders or trailing slash on PUBLIC_ORIGIN.
+
+```dotenv
+APP_ENV=production
+PUBLIC_ORIGIN=https://YOUR-PROJECT.vercel.app
+DATABASE_URL=<internal Postgres URL>
+REDIS_URL=<authenticated internal Key Value URL>
+TRUST_GATEWAY=false
+```
+
+Both URLs need passwords of at least 16 characters. Enable internal authentication in Key Value before copying its URL. Keep external access restricted. Keep the default pool size of 5 initially. Uvicorn ignores forwarded headers, so check whether proxy addresses share rate limits before inviting a crowd. Do not enable gateway trust on an unverified proxy.
+
+Never upload a local .env file or put provider secrets in Vercel. Keep production credentials out of local Compose, migrations and tests. Use dedicated development values locally.
+
+## 3. Deploy the API first, then the worker
+
+Both services use the same Git repo, branch, Docker runtime, root directory `backend`, Dockerfile `./Dockerfile`, context `.`. Start with one instance each. Coordinate releases manually so migrations finish before deploying a new worker.
+
+| Render field | Web Service | Background Worker |
+| --- | --- | --- |
+| Name | krikbuzz-api | krikbuzz-worker |
+| Extra variables | PORT=8000 and NODE_ID=api-1 | NODE_ID=worker-1 |
+| Pre-Deploy Command | `/bin/sh -ec "alembic upgrade head && python -m app.database.seed"` | Leave empty |
+| Docker Command | Leave empty | `python -m app.workers` |
+| Health Check Path | `/api/health` | None |
+
+The API uses the Dockerfile CMD. The worker replaces that CMD to run the match clock and jobs. An empty pre-deploy field on the worker prevents duplicate migration jobs. If the web service lacks pre-deploy support, check its plan before proceeding.
+
+Wait for Render's API URL plus `/api/health` to return `{"status":"ok"}` before creating the worker. After the worker starts, check `/api/ready` for HTTP 200 and simulatorAgeMs at most 7500. Check that lastSeq at `/api/matches/demo` rises across two requests five seconds apart.
+
+## 4. Connect Vercel
+
+Set **only** `VITE_API_BASE=https://YOUR-API.onrender.com/api` in Vercel Production and redeploy. Include /api exactly once without a final slash. Remove obsolete VITE_WS_ORIGIN settings. The client uses Render directly for HTTP and derives wss://YOUR-API.onrender.com/ws from this value. No API rewrite is needed. Check API endpoints on Render. Vercel serves the SPA and service worker.
+
+## 5. Verify from PowerShell
+
+From the repository root with Node 24 and frontend dependencies installed, substitute both actual domains.
+
+```powershell
+$env:BASE_URL="https://YOUR-API.onrender.com"
+$env:SITE_URL="https://YOUR-PROJECT.vercel.app"
+node frontend/scripts/smoke.mjs
+$env:MINUTES="30"
+node ops/monitor.mjs
+```
+
+Smoke checks the SPA deep link, CORS, readiness and replay across two WebSocket connections. The monitor checks the API every 15 seconds. Also open the production frontend, test signup and login, watch live updates, disconnect and reconnect, and verify the score advances with all tabs closed.
+
+## Optional features and updates
+
+After verifying budget and data permissions, add GEMINI_API_KEY and GEMINI_MODEL to the API first. Run `python -m app.modules.ai.preflight` in the API shell for a real provider request. Enable both values on the worker only when prepared for commentary volume and queued jobs. Defaults are AI_TIMEOUT_SECONDS=12 and AI_ATTEMPTS=1. Without provider access, chat moderation can return 503 and AI commentary remains pending. For push, configure the same VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_CONTACT=mailto:your-address on both services. Create an admin only through `python -m app.admin` in a private API shell.
+
+Before future migrations verify a recent restorable database backup. Deploy a backward-compatible API first, then the worker and frontend. Roll back to compatible revisions only. Platform code rollback does not revert database changes. See [Render deploys](https://render.com/docs/deploys), [Key Value](https://render.com/docs/key-value) and [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite).

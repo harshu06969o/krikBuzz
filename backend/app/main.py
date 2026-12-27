@@ -129,6 +129,7 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
             allow_origins=[settings.public_origin],
             allow_methods=["GET", "POST"],
             allow_headers=["Authorization", "Content-Type"],
+            expose_headers=["Retry-After", "X-Request-Id"],
         )
     app.middleware("http")(observe)
     app.add_exception_handler(HTTPException, http_error)

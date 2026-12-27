@@ -38,3 +38,7 @@ The over completion trigger creates a unique durable settlement. Workers claim w
 ## Steps 07–15
 
 No new organizer clarification. Use an event-specific grammar for model wording and a strict semantic check for Ask. Preserve an explicit provisional state until a job validates. Sign in again on reload. No bearer persistence. Redis wakeups may be lost or duplicated, so both replicas always repair from Postgres. Keep the public shell versioned separately from the IndexedDB score. Prefer per-ball AI until a measured quota requires batching. An approved model, device, external host and publication permission remain outstanding. The [runbook](deployment.md) assumes one Linux host with two API processes, a separate worker and private persistent services.
+
+## 2026-12-27 · Render and Vercel option
+
+The user requested separate hosting and will configure the services. One public VITE_API_BASE selects the HTTP and WebSocket origin to prevent drift. Local /api keeps the existing gateway behavior. FastAPI continues to allow one exact frontend origin and exposes retry and request ID headers. One web service owns migrations and the worker overrides the shared image command. This option requires approved always-on compute. No change to the event contract or default Compose topology.

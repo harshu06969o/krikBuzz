@@ -5,9 +5,16 @@ import { once } from 'node:events';
 import { setTimeout as wait } from 'node:timers/promises';
 const { fetch, console, AbortSignal, URL } = globalThis;
 const base = new URL(process.env.BASE_URL ?? 'http://127.0.0.1:3000');
+const site = new URL(process.env.SITE_URL ?? base.href);
 async function get(path) {
-  const res = await fetch(new URL(path, base), { signal: AbortSignal.timeout(10000) });
+  const api = path.startsWith('/api/');
+  const res = await fetch(new URL(path, api ? base : site), {
+    signal: AbortSignal.timeout(10000),
+    headers: api && site.origin !== base.origin ? { Origin: site.origin } : {},
+  });
   assert.equal(res.status, 200);
+  if (api && site.origin !== base.origin)
+    assert.equal(res.headers.get('access-control-allow-origin'), site.origin);
   return res;
 }
 assert.equal(await (await get('/api/health')).text(), '{"status":"ok"}');
@@ -17,7 +24,7 @@ const cursor = (await (await get('/api/matches/demo')).json()).lastSeq;
 async function ball(since) {
   const url = new URL('/ws?matchId=demo&since=' + since, base);
   url.protocol = base.protocol === 'https:' ? 'wss:' : 'ws:';
-  const socket = new WebSocket(url);
+  const socket = new WebSocket(url, site.origin === base.origin ? {} : { origin: site.origin });
   let node;
   socket.on('upgrade', (res) => {
     node = res.headers['x-node-id'];

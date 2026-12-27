@@ -23,6 +23,8 @@ flowchart LR
 
 Local benchmark at afb6d0e showed 3,600 of 3,600 deliveries received with a worst delay of 60.5 ms. To reproduce against the local stack after npm ci, run `node scripts/audit.mjs` in frontend with synchronized clocks. Allow 180 seconds plus setup and replay. Inspect audit.log and [both runs](backend/docs/benchmarks.md). [Sequence, data and AI design](backend/docs/architecture.md).
 
+For separate hosting follow [Render and Vercel production setup](backend/docs/render-vercel.md). Use dedicated local credentials for the commands below. Compose reads backend/.env and will use any configured external database or Gemini credentials.
+
 ## Local stack
 
 Use Docker Desktop with Linux containers or Docker Compose v2.24+, Python 3.12 and uv 0.13.9. From the repo root in PowerShell or Bash run

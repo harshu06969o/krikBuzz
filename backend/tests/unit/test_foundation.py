@@ -22,6 +22,21 @@ def settings(monkeypatch: pytest.MonkeyPatch, tmp_path: object) -> Settings:
     return Settings()
 
 
+def test_frontend_preflight(settings: Settings) -> None:
+    settings.public_origin = "https://cricket.example"
+    with TestClient(create_app(settings)) as client:
+        headers = {
+            "Origin": settings.public_origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        }
+        response = client.options("/api/auth/login", headers=headers)
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == settings.public_origin
+        headers["Origin"] = "https://denied.example"
+        assert client.options("/api/auth/login", headers=headers).status_code == 403
+
+
 def test_health_and_headers(settings: Settings) -> None:
     with TestClient(create_app(settings)) as client:
         response = client.get("/api/health", headers={"Origin": settings.public_origin})
@@ -31,6 +46,8 @@ def test_health_and_headers(settings: Settings) -> None:
         assert response.headers["server-timing"].startswith("app;dur=")
         assert response.headers["access-control-allow-origin"] == settings.public_origin
         assert response.headers["cache-control"] == "no-store"
+        exposed = response.headers["access-control-expose-headers"].lower()
+        assert "retry-after" in exposed and "x-request-id" in exposed
         assert (
             "access-control-allow-origin"
             not in client.get(
