@@ -1,5 +1,9 @@
 # Decision log
 
+## 2026-12-27 · Official judging brief supplied by the user
+
+G1 is two WebSocket instances coordinated with Redis pub/sub. G2 is an AI innings summary with three highlights. Wicket push, offline scorecard and voice Ask are bonuses. The 50-client delivery test applies to the public link. The local two-node run is separate evidence. An always-live demo must continue without viewers.
+
 ## 2026-12-27 · Free hosting clarification
 
 The user confirmed Render Free. The optional app.free command runs migrations and idempotent seed before serving, then nests the existing worker and API lifespans. The shared process saves a paid worker but cannot advance the match during sleep. Compose and paid services keep their existing defaults.
