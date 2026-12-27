@@ -1,5 +1,9 @@
 # Decision log
 
+## 2026-12-27 · Bounded commentary for the single-service deployment
+
+The public API returned 36 pending lines at head 636, with no current reports. This does not distinguish a missing Render setting from a quota, request, validation or processing failure. The free service uses a single paced consumer for commentary and summaries. The model selects from per-row server-rendered phrasings, including three highlights for each summary. Only exact choices are accepted, each validated against its own row. Invalid entries are retried without discarding other successful rows. A ten-second pause after success trades editorial latency for fewer requests. Auth, score, socket delivery, Ask and moderation do not wait for this loop. Keep standalone worker behavior separate. No synthetic success, provider switch, paid request, public diagnostic route or changed wire format.
+
 ## 2026-12-27 · Official judging brief supplied by the user
 
 G1 is two WebSocket instances coordinated with Redis pub/sub. G2 is an AI innings summary with three highlights. Wicket push, offline scorecard and voice Ask are bonuses. The 50-client delivery test applies to the public link. The local two-node run is separate evidence. An always-live demo must continue without viewers.

@@ -4,10 +4,19 @@ import random
 from dataclasses import dataclass
 from uuid import UUID, uuid4
 
+from google.genai.errors import APIError
 from sqlalchemy import text
 
 from app.database.append import Factory
-from app.modules.ai.editorial import Fact, Grammar, Summary, compose, delivery, digest
+from app.modules.ai.editorial import (
+    Fact,
+    Grammar,
+    Summary,
+    compose,
+    compose_batch,
+    delivery,
+    digest,
+)
 from app.modules.ai.provider import Provider
 from app.utils.log import event
 
@@ -155,6 +164,93 @@ async def finish(pool: Factory, j: Job, result: Summary) -> bool:
         return True
 
 
+async def retry(pool: Factory, j: Job, exc: Exception) -> None:
+    delay = random.uniform(0.5, 1) * min(300, 2 ** min(j.attempts, 9))
+    async with pool.begin() as db:
+        await db.execute(
+            text(
+                """
+            UPDATE commentary_jobs SET lease_token=NULL,status='pending',
+                rejected=rejected+:rejected,available_at=clock_timestamp()
+                    +make_interval(secs=>:delay)
+        """
+                + OWNED
+            ),
+            {
+                **j.keys(),
+                "rejected": int(isinstance(exc, ValueError)),
+                "delay": delay,
+            },
+        )
+    event("editorial_retry", kind=type(exc).__name__)
+
+
+def cooldown(exc: Exception) -> int:
+    if isinstance(exc, APIError):
+        if exc.code in (400, 401, 403, 404):
+            return 300
+        if exc.code == 429:
+            return 60
+    return 10
+
+
+async def process_batch(pool: Factory, jobs: list[Job], provider: Provider) -> int:
+    heartbeats = [asyncio.create_task(renew(pool, job)) for job in jobs]
+    try:
+        valid: list[Job] = []
+        rows = []
+        for job in jobs:
+            try:
+                rows.append(await inputs(pool, job))
+                valid.append(job)
+            except Exception as exc:
+                await retry(pool, job, exc)
+        if not valid:
+            return 10
+        try:
+            async with asyncio.timeout(25):
+                results = await compose_batch(provider, rows)
+        except Exception as exc:
+            for job in valid:
+                await retry(pool, job, exc)
+            delay = cooldown(exc)
+            event("editorial_pause", seconds=delay, kind=type(exc).__name__)
+            return delay
+        completed = 0
+        for job, result in zip(valid, results, strict=True):
+            if result is None:
+                await retry(pool, job, ValueError("invalid selection"))
+            elif await finish(pool, job, result):
+                completed += 1
+        event("editorial_completed", claimed=len(valid), completed=completed)
+        return 10
+    finally:
+        for task in heartbeats:
+            task.cancel()
+        await asyncio.gather(*heartbeats, return_exceptions=True)
+
+
+async def consume_batches(pool: Factory, provider: Provider) -> None:
+    # One shared pacing loop for the free web service, including backlog retries.
+    while True:
+        try:
+            jobs = []
+            for i in range(8):
+                job = await claim(pool, oldest=i >= 6)
+                if job is None:
+                    break
+                jobs.append(job)
+            if jobs:
+                delay = await process_batch(pool, jobs, provider)
+                await asyncio.sleep(delay)
+                continue
+        except Exception as exc:
+            event("editorial_failed", kind=type(exc).__name__)
+            await asyncio.sleep(10)
+            continue
+        await asyncio.sleep(0.4)
+
+
 async def process(pool: Factory, j: Job, provider: Provider) -> bool:
     heartbeat = asyncio.create_task(renew(pool, j))
     try:
@@ -162,24 +258,7 @@ async def process(pool: Factory, j: Job, provider: Provider) -> bool:
             result = await compose(provider, await inputs(pool, j))
         return await finish(pool, j, result)
     except Exception as exc:
-        delay = random.uniform(0.5, 1) * min(300, 2 ** min(j.attempts, 9))
-        async with pool.begin() as db:
-            await db.execute(
-                text(
-                    """
-                UPDATE commentary_jobs SET lease_token=NULL,status='pending',
-                    rejected=rejected+:rejected,available_at=clock_timestamp()
-                        +make_interval(secs=>:delay)
-            """
-                    + OWNED
-                ),
-                {
-                    **j.keys(),
-                    "rejected": int(isinstance(exc, ValueError)),
-                    "delay": delay,
-                },
-            )
-        event("editorial_retry", kind=type(exc).__name__)
+        await retry(pool, j, exc)
         return False
     finally:
         heartbeat.cancel()

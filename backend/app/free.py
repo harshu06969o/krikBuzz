@@ -16,7 +16,7 @@ from app.main import create_app
 
 def combined(settings: Settings) -> FastAPI:
     api = create_app(settings)
-    worker = create_app(settings, worker=True)
+    worker = create_app(settings, worker=True, batch_editorial=True)
     api_lifespan = api.router.lifespan_context
 
     @asynccontextmanager

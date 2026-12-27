@@ -46,7 +46,11 @@ class Settings(BaseSettings):
 
     @property
     def ai_configured(self) -> bool:
-        return bool(self.gemini_api_key and self.gemini_model.strip())
+        return bool(
+            self.gemini_api_key
+            and self.gemini_api_key.get_secret_value().strip()
+            and self.gemini_model.strip().removeprefix("models/")
+        )
 
     @property
     def db(self) -> URL:

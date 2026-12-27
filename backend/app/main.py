@@ -31,7 +31,9 @@ from app.workers.settlement import run as settle
 from app.workers.simulator import supervise
 
 
-def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
+def create_app(
+    settings: Settings, *, worker: bool = False, batch_editorial: bool = False
+) -> FastAPI:
     role = "worker" if worker else "api"
 
     @asynccontextmanager
@@ -49,6 +51,11 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
                     ai="configured" if settings.ai_configured else "unavailable",
                 )
                 if worker:
+                    if not settings.ai_configured:
+                        event(
+                            "ai_unavailable",
+                            missing="GEMINI_API_KEY or GEMINI_MODEL",
+                        )
                     async with asyncio.TaskGroup() as group:
                         pool = app.state.resources.sessions
                         writers = [
@@ -57,7 +64,14 @@ def create_app(settings: Settings, *, worker: bool = False) -> FastAPI:
                         ]
                         if settings.push_enabled:
                             writers.append(group.create_task(push.run(pool, settings)))
-                        if settings.ai_configured:
+                        if settings.ai_configured and batch_editorial:
+                            event("editorial_batch", size=8, intervalSeconds=10)
+                            writers.append(
+                                group.create_task(
+                                    editorial.consume_batches(pool, Gemini(settings))
+                                )
+                            )
+                        elif settings.ai_configured:
                             writers.extend(
                                 group.create_task(
                                     editorial.consume(pool, Gemini(settings))

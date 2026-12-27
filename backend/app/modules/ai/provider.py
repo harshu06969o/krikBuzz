@@ -3,6 +3,7 @@ from typing import Protocol
 
 from google import genai
 from google.genai import types
+from google.genai.errors import APIError
 from pydantic import BaseModel
 
 from app.config.settings import Settings
@@ -18,6 +19,18 @@ class Gemini:
         self.settings = settings
 
     async def generate[T: BaseModel](self, prompt: str, schema: type[T]) -> T:
+        try:
+            return await self._request(prompt, schema)
+        except Exception as exc:
+            event(
+                "ai_failure",
+                schema=schema.__name__,
+                kind=type(exc).__name__,
+                http=exc.code if isinstance(exc, APIError) else None,
+            )
+            raise
+
+    async def _request[T: BaseModel](self, prompt: str, schema: type[T]) -> T:
         cfg = self.settings
         if not cfg.ai_configured or not cfg.gemini_api_key:
             raise RuntimeError("Gemini unavailable")
@@ -27,16 +40,17 @@ class Gemini:
         )
         async with asyncio.timeout(cfg.ai_timeout_seconds):
             with genai.Client(
-                api_key=cfg.gemini_api_key.get_secret_value(), http_options=options
+                api_key=cfg.gemini_api_key.get_secret_value().strip(),
+                http_options=options,
             ) as client:
                 async with client.aio as ai:
                     result = await ai.models.generate_content(
-                        model=cfg.gemini_model,
+                        model=cfg.gemini_model.strip().removeprefix("models/"),
                         contents=prompt,
                         config=types.GenerateContentConfig(
                             response_mime_type="application/json",
                             response_json_schema=schema.model_json_schema(),
-                            max_output_tokens=256,
+                            max_output_tokens=512,
                         ),
                     )
                     usage = result.usage_metadata

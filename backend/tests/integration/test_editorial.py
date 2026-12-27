@@ -11,7 +11,7 @@ from app.database.seed import seed
 from app.database.session import Resources
 from app.domain.cricket import Outcome
 from app.modules.ai.editorial import Fact, delivery, digest
-from app.workers.editorial import claim, process
+from app.workers.editorial import claim, process, process_batch
 
 
 class Replies:
@@ -25,6 +25,40 @@ class Replies:
         if len(choices) > 1:
             data["highlights"] = [c[-1] for c in choices[1:]]
         return schema.model_validate(data)
+
+
+class BatchReplies:
+    calls = 0
+
+    async def generate[T: BaseModel](self, prompt: str, schema: type[T]) -> T:
+        self.calls += 1
+        rows = json.loads(prompt.split("Rows: ")[1])
+        picks = [key + ":" + "B" * len(groups) for key, groups in rows.items()]
+        picks[0] = "0:invented six"
+        return schema.model_validate({"choices": picks[::-1]})
+
+
+async def test_batch_isolation(live: tuple[Resources, AsyncClient]) -> None:
+    r, client = live
+    match = uuid4().hex
+    async with r.sessions.begin() as db:
+        await seed(db, match)
+    for _ in range(30):
+        await append(r.sessions, match, scheduled=False, fixture=Outcome.DOT)
+    jobs = []
+    while job := await claim(r.sessions, True, match):
+        jobs.append(job)
+    assert len(jobs) == 31
+    provider = BatchReplies()
+    group = jobs[:6] + jobs[-2:]
+    assert await process_batch(r.sessions, group, provider) == 10
+    assert provider.calls == 1
+    path = "/api/matches/" + match
+    balls = (await client.get(path + "/balls")).json()["balls"]
+    assert balls[0]["commentaryStatus"] == "pending"
+    assert sum(b["commentaryStatus"] == "ready" for b in balls) == 6
+    assert len((await client.get(path)).json()["reports"]["1"]["highlights"]) == 3
+    assert not await process(r.sessions, group[1], Replies())
 
 
 def test_rejections() -> None:
@@ -58,10 +92,11 @@ async def test_leases(live: tuple[Resources, AsyncClient]) -> None:
     assert old
 
     async def expire() -> None:
+        # Expire explicitly even if the test VM corrects its wall clock backwards.
         async with pool.begin() as db:
             await db.execute(
                 text("""
-                UPDATE commentary_jobs SET available_at=now()
+                UPDATE commentary_jobs SET available_at='-infinity'::timestamptz
                 WHERE match_id=:m AND finished_at IS NULL
             """),
                 dict(m=m),

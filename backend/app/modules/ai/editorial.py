@@ -30,6 +30,10 @@ class Summary(Record):
     highlights: list[Highlight]
 
 
+class Selections(BaseModel, extra="forbid", strict=True):
+    choices: list[str] = Field(max_length=16)
+
+
 @dataclass(frozen=True)
 class Fact:
     seq: int
@@ -204,3 +208,49 @@ async def compose(provider: Provider, items: list[Grammar]) -> Summary:
             for g, t in zip(items[1:], response.highlights, strict=True)
         ],
     )
+
+
+async def compose_batch(
+    provider: Provider, rows: list[list[Grammar]]
+) -> list[Summary | None]:
+    # Each row has its own allowed phrases. Never interpolate model text.
+    options = {
+        str(i): [
+            {
+                label: g.render(phrase)
+                for label, phrase in zip("AB", g.phrases, strict=True)
+            }
+            for g in groups
+        ]
+        for i, groups in enumerate(rows)
+    }
+    prompt = (
+        "Edit cricket commentary. Each numbered row is independent. For each group "
+        "in that row select the clearest, most natural phrasing A or B. "
+        "Return one string per row in choices, formatted rowNumber:letters. "
+        "For example 0:B for one delivery, 1:ABBA for an innings and three highlights. "
+        "Keep group order. No other text. Rows: "
+        + json.dumps(options, ensure_ascii=False, separators=(",", ":"))
+    )
+    reply = await provider.generate(prompt, Selections)
+    results: list[Summary | None] = []
+    for key, groups in options.items():
+        picks = [s.split(":", 1)[1] for s in reply.choices if s.startswith(key + ":")]
+        if (
+            len(picks) != 1
+            or len(picks[0]) != len(groups)
+            or set(picks[0]) - {"A", "B"}
+        ):
+            results.append(None)
+            continue
+        body, *highlights = [g[c] for g, c in zip(groups, picks[0], strict=True)]
+        results.append(
+            Summary(
+                body=body,
+                highlights=[
+                    Highlight(text=t, refs=g.refs)
+                    for t, g in zip(highlights, rows[int(key)][1:], strict=True)
+                ],
+            )
+        )
+    return results

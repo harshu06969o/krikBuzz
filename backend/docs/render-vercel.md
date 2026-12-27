@@ -17,7 +17,25 @@ PORT=8000
 TRUST_GATEWAY=false
 ```
 
-Leave Gemini disabled for a no-spend demo. AI commentary and moderation will be unavailable. On Vercel use Vite, root `frontend`, Node 24, `npm ci`, `npm run build`, output `dist`. Set Production `VITE_API_BASE=https://YOUR-API.onrender.com/api` and redeploy. Verify Render `/api/ready` and increasing `lastSeq` at `/api/matches/demo`. See step 5 below for additional checks.
+On Vercel use Vite, root `frontend`, Node 24, `npm ci`, `npm run build`, output `dist`. Set Production `VITE_API_BASE=https://YOUR-API.onrender.com/api` and redeploy. Verify Render `/api/ready` and increasing `lastSeq` at `/api/matches/demo`. See step 5 below for additional checks.
+
+### Gemini on the single Render service
+
+Set GEMINI_API_KEY and GEMINI_MODEL in the Web Service environment only after checking quota and billing. Local .env files are excluded from Docker builds. Keep AI_ATTEMPTS=1. For zero provider requests leave the key unset. Without a working provider, commentary stays provisional, ordinary chat fails closed and Ask can still answer supported questions through its local parser.
+
+The free command uses one editorial loop, with up to eight independent jobs per request and a ten-second pause after each successful batch. Six slots prefer recent deliveries and two prefer older work. A new delivery can show provisional text until a later batch succeeds. Each result must select one of the allowed phrasings for its own delivery, or four choices for a summary with three highlights. Failed rows remain queued. The API and match clock keep running. At one SDK attempt this loop can still use up to about 8,640 requests per day of continuous uptime, plus separate chat and Ask requests. Check actual project limits. This is not a billing cap.
+
+Look for these Render log events and check `node ops/monitor.mjs` with BASE_URL set to the Render origin. Readiness only measures storage and simulator health. Look for lastCommentarySeq to advance over multiple samples.
+
+| Event | Meaning and next check |
+| --- | --- |
+| ai_unavailable | A key or model is missing on the running service |
+| editorial_batch | Batch processing enabled. This does not confirm provider access |
+| ai_failure with http 400, 401, 403 or 404 | Check key restrictions, permissions, availability, model ID and structured-output support. Editorial loop pauses five minutes |
+| ai_failure with http 429 | Check project rate limits and daily quota. Editorial loop pauses one minute |
+| ai_failure with null http | Inspect the exception class for timeouts, connectivity or validation errors |
+| editorial_completed | Compare completed with claimed. Missing, duplicated and invalid selections remain pending |
+| editorial_metrics | Compare total, generated, rejected and oldest over time for each job type |
 
 [Render Free limits](https://render.com/docs/free) include sleep after 15 minutes without inbound traffic, temporary Postgres (30 days) and loss of Key Value data on restart. The simulator pauses during sleep. Allow time for a cold start and retry. Export important data before expiry.
 

@@ -19,12 +19,17 @@ do {
       read("/api/ready"),
       read("/api/matches/demo"),
     ]);
+    const recent = s.recentBalls ?? [];
+    const generated = recent.filter((ball) => ball.commentaryStatus === "ready");
     console.log(
       JSON.stringify({
         utc: new Date(),
         lastSeq: s.lastSeq,
         age: ready.simulatorAgeMs,
         advancing: s.lastSeq > previous,
+        recentBalls: recent.length,
+        commentaryReady: generated.length,
+        lastCommentarySeq: generated.at(-1)?.seq ?? null,
       }),
     );
     if (s.lastSeq <= previous || ready.simulatorAgeMs > 7500)
